@@ -65,14 +65,22 @@ struct CoachResult {
             let session: GenerativeModelSession
             if allowCloud {
                 let cloud = ai.geminiModel(name: "gemini-3.1-flash-lite")
-                session = ai.generativeModelSession(model: .hybridModel(primary: system, secondary: cloud))
+                if onDeviceModelOff {
+                    session = ai.generativeModelSession(model: cloud)
+                } else {
+                    session = ai.generativeModelSession(model: .hybridModel(primary: system, secondary: cloud))
+                }
             } else {
-                guard system.isAvailable else { return nil }
+                guard system.isAvailable, !onDeviceModelOff else { return nil }
                 session = ai.generativeModelSession(model: system)
             }
             let response = try await session.respond(to: request.prompt)
-            guard !Task.isCancelled,
-                  let text = request.approvedKeys[response.content.trimmingCharacters(in: .whitespacesAndNewlines)] else {
+            // A model may wrap the key in a sentence or punctuation. Accept the
+            // reply only when it names exactly one approved lesson, and show our
+            // reviewed text for that lesson.
+            let reply = response.content.lowercased()
+            let named = request.approvedKeys.keys.filter { reply.contains($0) }
+            guard !Task.isCancelled, named.count == 1, let text = request.approvedKeys[named[0]] else {
                 return nil
             }
             let route: CoachResult.Route
@@ -94,6 +102,17 @@ struct CoachResult {
     #if canImport(FirebaseAILogic) && canImport(FirebaseAppCheck)
     private static let projectName = "TrainerResearch"
     private static var configURL: URL? { Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist") }
+
+    /// A simulator on a Mac with Apple Intelligence always has the on-device
+    /// model. A debug build launched with this variable stands in for an iPhone
+    /// without one, so the cloud route can be exercised on its own.
+    private static let onDeviceModelOff: Bool = {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["TRAINER_ON_DEVICE_MODEL_OFF"] != nil
+        #else
+        false
+        #endif
+    }()
 
     private static let ai: FirebaseAI? = {
         guard let configURL, let options = FirebaseOptions(contentsOfFile: configURL.path),

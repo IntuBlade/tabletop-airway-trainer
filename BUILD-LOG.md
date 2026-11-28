@@ -207,3 +207,16 @@ A separate Firebase project now backs the trainer, with AI Logic on the Gemini D
 Research builds verify with an App Check debug token kept in the local, untracked Firebase configuration. The build with the debug token no longer carries the App Attest entitlement.
 
 A new simulator test walks the whole guided rep, allows the cloud fallback and waits for an answer from the live project. It returned cloud coaching in 38 seconds including the rep. The simulator has no on-device model, so this proves the Firebase route and the fallback. The on-device route on a phone is still unverified. All 27 core tests and both existing simulator walkthroughs passed.
+### November 28, 2026 — the on-device coach answers, and the cloud route can be run alone
+
+The on-device model replied to the coach in a short sentence that named a lesson. The coach accepted only a bare one-word reply, so it showed "Coaching unavailable". It now accepts a reply that names exactly one of the two approved lessons, in any letter case, and still shows our reviewed text for that lesson. A reply that names both lessons or neither is rejected as before.
+
+With that change the iOS 27.2 simulator showed "On-device coaching" in five of six runs of the guided rep. One run returned no answer within 30 seconds while the Mac was rendering other work. We did not find the cause. The on-device route is still unverified on an iPhone.
+
+The simulator now has an on-device model, so the hybrid session no longer falls through to Gemini there. A debug build launched with `TRAINER_ON_DEVICE_MODEL_OFF` set stands in for an iPhone without the model. The on-device button then reports that coaching is unavailable, and the learner's per-rep yes sends the request to Gemini through Firebase alone. A paced simulator test walked that route and showed "Cloud coaching" about two seconds after the yes. This switch exercises the cloud model directly. It does not exercise the SDK's own fallback inside a hybrid session, which the November 27 run covered.
+
+`TRAINER_FIXTURE_REPLAY` now bundles the local rendered airway views into any variant, including a simulator build. Three paced simulator tests exist for screen capture and are skipped unless `DEMO_PACE` is set.
+
+A lesson from capturing the demo: `simctl io recordVideo` writes a frame only when the screen changes, and its files lost or misplaced screens that changed without a touch. A coach answer that arrived during a pause never appeared in the video, although the test had read its label. We captured the coach screens as timed screenshots instead.
+
+The printed practice mouth is now a holder for the blade with no sensor, controller or magnet. Its first print failed on the first layer. A second plate with brims and a slower first layer was printing when this was written.

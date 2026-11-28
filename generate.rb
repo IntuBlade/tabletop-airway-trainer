@@ -100,11 +100,6 @@ if ENV['TRAINER_BLADE_SDK'] && ENV['TRAINER_OPENCV_DIR']
   fixture = project.main_group.new_group('Fixture', 'Fixture')
   app.add_file_references([fixture.new_file('FixtureReader.mm')])
   app.add_resources([fixture.new_file('FixtureMarks.json')])
-  if ENV['TRAINER_FIXTURE_REPLAY']
-    ref = project.main_group.new_file('.fixture-local/FixtureReplay')
-    ref.last_known_file_type = 'folder'
-    app.add_resources([ref])
-  end
   app.build_configurations.each do |cfg|
     cv = File.realpath(ENV.fetch('TRAINER_OPENCV_DIR'))
     cfg.build_settings['FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]'] << cv
@@ -114,6 +109,13 @@ if ENV['TRAINER_BLADE_SDK'] && ENV['TRAINER_OPENCV_DIR']
     cfg.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
     cfg.build_settings['EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]'] = 'FixtureReader.mm'
   end
+end
+# The local replay folder also holds the rendered airway views for the guided
+# rep. Any variant can bundle it, including a simulator build.
+if ENV['TRAINER_FIXTURE_REPLAY']
+  ref = project.main_group.new_file('.fixture-local/FixtureReplay')
+  ref.last_known_file_type = 'folder'
+  app.add_resources([ref])
 end
 project.save
 scheme = Xcodeproj::XCScheme.new
