@@ -160,7 +160,8 @@ final class TrainerWorkflowTests: XCTestCase {
     private func openCoachForRecording(in app: XCUIApplication) throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["DEMO_PACE"] != nil, "Set DEMO_PACE to record the walkthrough.")
         app.launch()
-        walkGuidedRep(in: app)
+        // A first estimate one band above the reference gives the coach something to read.
+        walkGuidedRep(in: app, firstRange: "55–75%")
         try XCTSkipUnless(app.buttons["Coach on this iPhone"].waitForExistence(timeout: 3), "This build has no Firebase project configured.")
         app.swipeUp()
         Thread.sleep(forTimeInterval: 1)
@@ -168,8 +169,48 @@ final class TrainerWorkflowTests: XCTestCase {
         Thread.sleep(forTimeInterval: 4)
     }
 
-    private func walkGuidedRep(in app: XCUIApplication) {
-        app.buttons["Start a guided rep"].tap()
+    /// Two reps, then the session debrief. Gemini reads the session first.
+    func testSessionDebriefReadsTheSavedReps() throws {
+        let app = XCUIApplication()
+        let route = try debrief(in: app, with: "Debrief with Gemini")
+        print("SESSION DEBRIEF: \(route)")
+    }
+
+    /// The debrief asks a Gemini model that does not exist, so the hybrid
+    /// session has to fall back to the iPhone's model.
+    func testSessionDebriefFallsBackToTheIPhoneWhenGeminiFails() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["TRAINER_CLOUD_MODEL"] = "gemini-model-that-does-not-exist"
+        let route = try debrief(in: app, with: "Debrief with Gemini")
+        print("SESSION FALLBACK: \(route)")
+        XCTAssertEqual(route, "On-device coaching")
+    }
+
+    private func debrief(in app: XCUIApplication, with button: String) throws -> String {
+        let paced = ProcessInfo.processInfo.environment["DEMO_PACE"] != nil
+        app.launch()
+        walkGuidedRep(in: app, firstRange: "55–75%")
+        try XCTSkipUnless(app.buttons["Coach on this iPhone"].waitForExistence(timeout: 3), "This build has no Firebase project configured.")
+        app.buttons["Try another rep"].tap()
+        walkGuidedRep(in: app, started: true)
+        app.navigationBars.buttons.firstMatch.tap()
+        let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Debrief'")).firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        if paced { Thread.sleep(forTimeInterval: 3) }
+        open.tap()
+        XCTAssertTrue(app.buttons[button].waitForExistence(timeout: 5))
+        if paced { Thread.sleep(forTimeInterval: 4) }
+        app.buttons[button].tap()
+        if paced { Thread.sleep(forTimeInterval: 3) }
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Send'")).firstMatch.tap()
+        let route = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["On-device coaching", "Cloud coaching"])).firstMatch
+        XCTAssertTrue(route.waitForExistence(timeout: 60))
+        if paced { Thread.sleep(forTimeInterval: 10) }
+        return route.label
+    }
+
+    private func walkGuidedRep(in app: XCUIApplication, firstRange: String = "30–50%", started: Bool = false) {
+        if !started { app.buttons["Start a guided rep"].tap() }
         let airway = app.descendants(matching: .any)["guided-airway"].firstMatch
         XCTAssertTrue(airway.waitForExistence(timeout: 6))
         let rendered = airway.label == "Rendered airway frame"
@@ -200,11 +241,12 @@ final class TrainerWorkflowTests: XCTestCase {
             app.segmentedControls.buttons["Glottic opening"].tap()
             tap(image, rendered ? 0.468 : 0.50, rendered ? 0.23 : 0.61)
             app.buttons.containing(NSPredicate(format: "label CONTAINS 'POGO range'")).firstMatch.tap()
-            app.buttons["30–50%"].tap()
+            app.buttons[slot == 0 ? firstRange : "30–50%"].tap()
             XCTAssertFalse(app.staticTexts["Reference range"].exists)
             app.buttons[key].tap()
         }
-        XCTAssertTrue(app.staticTexts["Both views matched"].waitForExistence(timeout: 5))
+        let heading = firstRange == "30–50%" ? "Both views matched" : "View recovered · Review your marks"
+        XCTAssertTrue(app.staticTexts[heading].waitForExistence(timeout: 5))
     }
 
     private func answer(in app: XCUIApplication) {

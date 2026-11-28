@@ -208,6 +208,8 @@ struct GuidedRep {
     private var lastSample: Double?
     private var lossStart: Double?
     private var readyToObserveLoss = false
+    private var firstMarkTime: Double?
+    private var recoverySeconds: Double?
     var answers = [StillAnswer(), StillAnswer()]
 
     var capturing: Bool { [.find, .mark, .lose, .recover].contains(stage) }
@@ -266,9 +268,13 @@ struct GuidedRep {
         switch stage {
         case .mark:
             first = current
+            firstMarkTime = lastSample
             readyToObserveLoss = true
             stage = .lose
-        case .recover: recovered = current; stage = .firstQuestions
+        case .recover:
+            recovered = current
+            if let firstMarkTime, let lastSample { recoverySeconds = lastSample - firstMarkTime }
+            stage = .firstQuestions
         default: return false
         }
         return true
@@ -277,6 +283,12 @@ struct GuidedRep {
     mutating func submit() {
         if stage == .firstQuestions && answers[0].complete { stage = .secondQuestions }
         else if stage == .secondQuestions && answers.allSatisfy({ $0.complete }) { stage = .review }
+    }
+
+    /// The reviewed rep as the coach and the session record see it.
+    var summary: RepSummary? {
+        guard stage == .review, let first, let recovered, let recoverySeconds else { return nil }
+        return RepSummary(first: first, recovered: recovered, answers: answers, recoverySeconds: recoverySeconds)
     }
 
     var matchedBothViews: Bool {

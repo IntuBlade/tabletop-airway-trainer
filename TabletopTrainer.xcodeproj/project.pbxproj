@@ -7,170 +7,173 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0B12695DBACBC06178B9BF56 /* AirwayFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8603FBBDD35AED1E6C7DA31B /* AirwayFrame.swift */; };
-		1D2CCB3ABD57D89B3DD34708 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20FD0B9FB42E43547078A882 /* Assets.xcassets */; };
-		278D49D9F2864E088CA64E88 /* MarkerStation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459BF2448A1FE5D195AD3823 /* MarkerStation.swift */; };
-		426EAE6C92E80579B8EF96AB /* StationReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DA81EAF25445F861D12D937 /* StationReplay.swift */; };
-		50B7C40BD32B88657BF504A6 /* GuidedPractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F8A201D8B95DB16E0FFD0A /* GuidedPractice.swift */; };
-		55A0A08AE9FFF1047400AA1B /* FixturePractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = CECCAE7C045455F256E5511A /* FixturePractice.swift */; };
-		76779FA8D55EA0334C8A18A6 /* TablePlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBB759320B5C1AD26D9A4A5B /* TablePlacement.swift */; };
-		7DA1D056B44A7612DE4BCA14 /* TrainerMarker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868848843DAC53211705E6D5 /* TrainerMarker.swift */; };
-		8C44A134705CCF9A9A5E2496 /* TrainerWorkflowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EEE940EFB03837488D56932 /* TrainerWorkflowTests.swift */; };
-		9D723D60244455C5817F2135 /* LiveBlade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE0A2C9EF47B6FCBE5817EC /* LiveBlade.swift */; };
-		9D982A2D79F2CEC39FCE9A00 /* Practice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914E9FF18E5F26FF5785A8B3 /* Practice.swift */; };
-		A891F199FCAD13443A8397DA /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 73A8B71E039C9790FDCC4D8B /* Foundation.framework */; };
-		AB2AB16FB3CFE2F5BFBFE652 /* BladeMotionPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A84E9D186A5B7BD06108F7 /* BladeMotionPreview.swift */; };
-		B7B096358AF5D7CD329A6372 /* RecordedPractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CAC126F74CD38209B346687 /* RecordedPractice.swift */; };
-		B80009860D1EC0AD3270A330 /* TrainerHead.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 956F5BFF3138BFB9C0236F12 /* TrainerHead.usdz */; };
-		CEEE5F6A213006E531EC3350 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 73A8B71E039C9790FDCC4D8B /* Foundation.framework */; };
-		DC6ADCEB4C996C1B0E9DA9F6 /* FirebaseCoach.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E618B8922D320B9FDFAE56A /* FirebaseCoach.swift */; };
-		DF429EC2073AEB08D760F342 /* TissueLift.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22AE19CDCD971AFB260E9CD /* TissueLift.swift */; };
-		DF48A89DA6882B3C59CEE947 /* BladeRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D3E15A74DB08BE1E1814BB5 /* BladeRegistration.swift */; };
-		E11470E5EB2799E62D2BFD8E /* TrainerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D13A5498254850D5B3D246B1 /* TrainerApp.swift */; };
-		EC1F017D56B58CE2BCA02F2A /* StationReplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C8E82EDEABE7B69F115CD07 /* StationReplayView.swift */; };
-		EEBC76003B525D2F18A76792 /* BladeSurfaceTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1C84732C123AD9A83E1618A /* BladeSurfaceTracker.swift */; };
+		0879E614C2E54E52DE551A44 /* BladeRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22324747A04CCADF8152D57 /* BladeRegistration.swift */; };
+		19D0D3A365EA38E481840E30 /* StationReplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6C878EE8F5738978A43328F /* StationReplayView.swift */; };
+		2C071D2F53D94B4925EB3149 /* TrainerMarker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C444143C530E05770DFB7B /* TrainerMarker.swift */; };
+		2EE3ACB25D7394762F032AB6 /* RepSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AAD8B946200EEE3924A9479 /* RepSummary.swift */; };
+		34CE3B5CB563FA62C9E96672 /* TrainerWorkflowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0C5F19C763A97001E4319C /* TrainerWorkflowTests.swift */; };
+		49FBA4CA08048E4004344AC0 /* BladeMotionPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348B98D1A0B75FED43AD4BDD /* BladeMotionPreview.swift */; };
+		57476F879E23BFBCADB095AA /* AirwayFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7447A6EBF111E1B1C2535AFE /* AirwayFrame.swift */; };
+		58B6A7AAD73A9F57B1DBF7CE /* FixturePractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FDB475D0D1C9035A51D922 /* FixturePractice.swift */; };
+		92D0824625F61797949F819C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5AA5C96BC812519E74722079 /* Assets.xcassets */; };
+		94C5A8044A9B6B062BD03D40 /* LiveBlade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56BA95A2AD153C116DD885A5 /* LiveBlade.swift */; };
+		A97C2C79381603AF94BFCBEB /* MarkerStation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B5776B2AECA9132DADBC48 /* MarkerStation.swift */; };
+		ABD8C67C6B9BD9D61EADF577 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F12E6B305D067666A61C0883 /* Foundation.framework */; };
+		AEE531BF57D9AACC5C4EBA91 /* TrainerHead.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 3C8665D88867CFAA8376F769 /* TrainerHead.usdz */; };
+		AF31CC44DA25B27200FDA2D6 /* RecordedPractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63F16606D9BA3B022BFD7CFE /* RecordedPractice.swift */; };
+		C57D606A7320CBCE9D4C2485 /* TrainerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB84BCB88E4FEDBB3BFBEB7A /* TrainerApp.swift */; };
+		DFFCC67BE1B144AF6511D2CD /* Practice.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC9AE8C8354CE4991A96605F /* Practice.swift */; };
+		E22A0F61DFB7C88DBF6C8138 /* FirebaseCoach.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB96F3896D753DD2A9C8A7A8 /* FirebaseCoach.swift */; };
+		E9E3A81B6FB84AD29B66E2A5 /* GuidedPractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D2936DB4623A89D244214F /* GuidedPractice.swift */; };
+		EADBD82A737EE67F0715A1A5 /* TissueLift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18862F023C43551652BB975E /* TissueLift.swift */; };
+		F2FE2776C0CB70B4F9108A8E /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F12E6B305D067666A61C0883 /* Foundation.framework */; };
+		F4CD47A3C4AB83F59FA47385 /* TablePlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2365352874F0C7E292F29F0B /* TablePlacement.swift */; };
+		F5A3987632387BB27478E1C0 /* StationReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CEFDCF5C9614F3336A3D4F /* StationReplay.swift */; };
+		FBDEA3AA55B153C05D59ADD3 /* BladeSurfaceTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B3B4A5B38DC9E67A6DFF77 /* BladeSurfaceTracker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		8A632AE48DE84614CAA94E88 /* PBXContainerItemProxy */ = {
+		EDE910A29A90CD9B6BC8BF24 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 43D17858F8E66C961956D0F6 /* Project object */;
+			containerPortal = 6A4AE234A466FBC841784186 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 206E5290BDB6D8B743E5B2F6;
+			remoteGlobalIDString = E1D35D0E1D7976E3AFD89407;
 			remoteInfo = TabletopTrainer;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		0C8E82EDEABE7B69F115CD07 /* StationReplayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StationReplayView.swift; sourceTree = "<group>"; };
-		20FD0B9FB42E43547078A882 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		24F8A201D8B95DB16E0FFD0A /* GuidedPractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GuidedPractice.swift; sourceTree = "<group>"; };
-		459BF2448A1FE5D195AD3823 /* MarkerStation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkerStation.swift; sourceTree = "<group>"; };
-		4AE0A2C9EF47B6FCBE5817EC /* LiveBlade.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveBlade.swift; sourceTree = "<group>"; };
-		4DA81EAF25445F861D12D937 /* StationReplay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StationReplay.swift; sourceTree = "<group>"; };
-		5CAC126F74CD38209B346687 /* RecordedPractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecordedPractice.swift; sourceTree = "<group>"; };
-		5EEE940EFB03837488D56932 /* TrainerWorkflowTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainerWorkflowTests.swift; sourceTree = "<group>"; };
-		73A8B71E039C9790FDCC4D8B /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		8603FBBDD35AED1E6C7DA31B /* AirwayFrame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AirwayFrame.swift; sourceTree = "<group>"; };
-		868848843DAC53211705E6D5 /* TrainerMarker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainerMarker.swift; sourceTree = "<group>"; };
-		8D3E15A74DB08BE1E1814BB5 /* BladeRegistration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeRegistration.swift; sourceTree = "<group>"; };
-		8E618B8922D320B9FDFAE56A /* FirebaseCoach.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FirebaseCoach.swift; sourceTree = "<group>"; };
-		914E9FF18E5F26FF5785A8B3 /* Practice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Practice.swift; sourceTree = "<group>"; };
-		94C536F7CF295E2B35808A75 /* TrainerWorkflowTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrainerWorkflowTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		956F5BFF3138BFB9C0236F12 /* TrainerHead.usdz */ = {isa = PBXFileReference; includeInIndex = 1; path = TrainerHead.usdz; sourceTree = "<group>"; };
-		B1A84E9D186A5B7BD06108F7 /* BladeMotionPreview.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeMotionPreview.swift; sourceTree = "<group>"; };
-		CECCAE7C045455F256E5511A /* FixturePractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FixturePractice.swift; sourceTree = "<group>"; };
-		D005378D096C20DFD5B6A6F8 /* TabletopTrainer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TabletopTrainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		D13A5498254850D5B3D246B1 /* TrainerApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainerApp.swift; sourceTree = "<group>"; };
-		D22AE19CDCD971AFB260E9CD /* TissueLift.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TissueLift.swift; sourceTree = "<group>"; };
-		DBB759320B5C1AD26D9A4A5B /* TablePlacement.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TablePlacement.swift; sourceTree = "<group>"; };
-		F1C84732C123AD9A83E1618A /* BladeSurfaceTracker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeSurfaceTracker.swift; sourceTree = "<group>"; };
+		18862F023C43551652BB975E /* TissueLift.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TissueLift.swift; sourceTree = "<group>"; };
+		1D56A48FC6C4634AA80E3E20 /* TabletopTrainer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TabletopTrainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2365352874F0C7E292F29F0B /* TablePlacement.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TablePlacement.swift; sourceTree = "<group>"; };
+		2AAD8B946200EEE3924A9479 /* RepSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RepSummary.swift; sourceTree = "<group>"; };
+		348B98D1A0B75FED43AD4BDD /* BladeMotionPreview.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeMotionPreview.swift; sourceTree = "<group>"; };
+		3C8665D88867CFAA8376F769 /* TrainerHead.usdz */ = {isa = PBXFileReference; includeInIndex = 1; path = TrainerHead.usdz; sourceTree = "<group>"; };
+		53D2936DB4623A89D244214F /* GuidedPractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GuidedPractice.swift; sourceTree = "<group>"; };
+		56BA95A2AD153C116DD885A5 /* LiveBlade.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveBlade.swift; sourceTree = "<group>"; };
+		5AA5C96BC812519E74722079 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		63F16606D9BA3B022BFD7CFE /* RecordedPractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecordedPractice.swift; sourceTree = "<group>"; };
+		72FDB475D0D1C9035A51D922 /* FixturePractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FixturePractice.swift; sourceTree = "<group>"; };
+		7447A6EBF111E1B1C2535AFE /* AirwayFrame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AirwayFrame.swift; sourceTree = "<group>"; };
+		7D358AFB11D75A26A65314F9 /* TrainerWorkflowTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrainerWorkflowTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		96B5776B2AECA9132DADBC48 /* MarkerStation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkerStation.swift; sourceTree = "<group>"; };
+		A22324747A04CCADF8152D57 /* BladeRegistration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeRegistration.swift; sourceTree = "<group>"; };
+		C6B3B4A5B38DC9E67A6DFF77 /* BladeSurfaceTracker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeSurfaceTracker.swift; sourceTree = "<group>"; };
+		D6C878EE8F5738978A43328F /* StationReplayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StationReplayView.swift; sourceTree = "<group>"; };
+		DB0C5F19C763A97001E4319C /* TrainerWorkflowTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainerWorkflowTests.swift; sourceTree = "<group>"; };
+		DB96F3896D753DD2A9C8A7A8 /* FirebaseCoach.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FirebaseCoach.swift; sourceTree = "<group>"; };
+		E3CEFDCF5C9614F3336A3D4F /* StationReplay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StationReplay.swift; sourceTree = "<group>"; };
+		E6C444143C530E05770DFB7B /* TrainerMarker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainerMarker.swift; sourceTree = "<group>"; };
+		F12E6B305D067666A61C0883 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		FB84BCB88E4FEDBB3BFBEB7A /* TrainerApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainerApp.swift; sourceTree = "<group>"; };
+		FC9AE8C8354CE4991A96605F /* Practice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Practice.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		8934EA21814435B4C4BF3D2A /* Frameworks */ = {
+		0A31755C20755715A778956C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A891F199FCAD13443A8397DA /* Foundation.framework in Frameworks */,
+				ABD8C67C6B9BD9D61EADF577 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		90CEA75059509EE4168722D5 /* Frameworks */ = {
+		7EB14C62ABFB9B795281282D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CEEE5F6A213006E531EC3350 /* Foundation.framework in Frameworks */,
+				F2FE2776C0CB70B4F9108A8E /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		37C1600B50BB1EABF5EB1798 /* UITests */ = {
+		0F5C55D8DF83AB7E1CD0ACE1 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				5EEE940EFB03837488D56932 /* TrainerWorkflowTests.swift */,
-			);
-			name = UITests;
-			path = UITests;
-			sourceTree = "<group>";
-		};
-		3B59232C8CD37614A0EBDD9C /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				73A8B71E039C9790FDCC4D8B /* Foundation.framework */,
-			);
-			name = iOS;
-			sourceTree = "<group>";
-		};
-		5CFCFFF74767AA0B931D947D = {
-			isa = PBXGroup;
-			children = (
-				5F138F255B51A8EFED764A4A /* Products */,
-				9CA28858F4F6CD8CE19A3E64 /* Frameworks */,
-				712D98D5B60CBE386D1CA024 /* App */,
-				B891FA2E338B9E5C8A87C10C /* Core */,
-				79504B04913A11FC14D62938 /* Artwork */,
-				37C1600B50BB1EABF5EB1798 /* UITests */,
-			);
-			sourceTree = "<group>";
-		};
-		5F138F255B51A8EFED764A4A /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				D005378D096C20DFD5B6A6F8 /* TabletopTrainer.app */,
-				94C536F7CF295E2B35808A75 /* TrainerWorkflowTests.xctest */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		712D98D5B60CBE386D1CA024 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				8603FBBDD35AED1E6C7DA31B /* AirwayFrame.swift */,
-				B1A84E9D186A5B7BD06108F7 /* BladeMotionPreview.swift */,
-				8E618B8922D320B9FDFAE56A /* FirebaseCoach.swift */,
-				CECCAE7C045455F256E5511A /* FixturePractice.swift */,
-				24F8A201D8B95DB16E0FFD0A /* GuidedPractice.swift */,
-				4AE0A2C9EF47B6FCBE5817EC /* LiveBlade.swift */,
-				5CAC126F74CD38209B346687 /* RecordedPractice.swift */,
-				0C8E82EDEABE7B69F115CD07 /* StationReplayView.swift */,
-				DBB759320B5C1AD26D9A4A5B /* TablePlacement.swift */,
-				D13A5498254850D5B3D246B1 /* TrainerApp.swift */,
-				20FD0B9FB42E43547078A882 /* Assets.xcassets */,
+				7447A6EBF111E1B1C2535AFE /* AirwayFrame.swift */,
+				348B98D1A0B75FED43AD4BDD /* BladeMotionPreview.swift */,
+				DB96F3896D753DD2A9C8A7A8 /* FirebaseCoach.swift */,
+				72FDB475D0D1C9035A51D922 /* FixturePractice.swift */,
+				53D2936DB4623A89D244214F /* GuidedPractice.swift */,
+				56BA95A2AD153C116DD885A5 /* LiveBlade.swift */,
+				63F16606D9BA3B022BFD7CFE /* RecordedPractice.swift */,
+				D6C878EE8F5738978A43328F /* StationReplayView.swift */,
+				2365352874F0C7E292F29F0B /* TablePlacement.swift */,
+				FB84BCB88E4FEDBB3BFBEB7A /* TrainerApp.swift */,
+				5AA5C96BC812519E74722079 /* Assets.xcassets */,
 			);
 			name = App;
 			path = App;
 			sourceTree = "<group>";
 		};
-		79504B04913A11FC14D62938 /* Artwork */ = {
+		3A91ECD2DD2008299941382E /* UITests */ = {
 			isa = PBXGroup;
 			children = (
-				956F5BFF3138BFB9C0236F12 /* TrainerHead.usdz */,
+				DB0C5F19C763A97001E4319C /* TrainerWorkflowTests.swift */,
+			);
+			name = UITests;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		445D875DE5DCA0792AB16101 /* Artwork */ = {
+			isa = PBXGroup;
+			children = (
+				3C8665D88867CFAA8376F769 /* TrainerHead.usdz */,
 			);
 			name = Artwork;
 			path = Artwork;
 			sourceTree = "<group>";
 		};
-		9CA28858F4F6CD8CE19A3E64 /* Frameworks */ = {
+		5EA9BD18F4903957925254DA /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				3B59232C8CD37614A0EBDD9C /* iOS */,
+				CEF56F2C10D586B28714C467 /* iOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		B891FA2E338B9E5C8A87C10C /* Core */ = {
+		87C50D45443C7FF6AF8445AB = {
 			isa = PBXGroup;
 			children = (
-				8D3E15A74DB08BE1E1814BB5 /* BladeRegistration.swift */,
-				F1C84732C123AD9A83E1618A /* BladeSurfaceTracker.swift */,
-				459BF2448A1FE5D195AD3823 /* MarkerStation.swift */,
-				914E9FF18E5F26FF5785A8B3 /* Practice.swift */,
-				4DA81EAF25445F861D12D937 /* StationReplay.swift */,
-				D22AE19CDCD971AFB260E9CD /* TissueLift.swift */,
-				868848843DAC53211705E6D5 /* TrainerMarker.swift */,
+				BBE472BDE3E991A0278F67A9 /* Products */,
+				5EA9BD18F4903957925254DA /* Frameworks */,
+				0F5C55D8DF83AB7E1CD0ACE1 /* App */,
+				DDFB7A33327D282D86963FBC /* Core */,
+				445D875DE5DCA0792AB16101 /* Artwork */,
+				3A91ECD2DD2008299941382E /* UITests */,
+			);
+			sourceTree = "<group>";
+		};
+		BBE472BDE3E991A0278F67A9 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1D56A48FC6C4634AA80E3E20 /* TabletopTrainer.app */,
+				7D358AFB11D75A26A65314F9 /* TrainerWorkflowTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CEF56F2C10D586B28714C467 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				F12E6B305D067666A61C0883 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		DDFB7A33327D282D86963FBC /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				A22324747A04CCADF8152D57 /* BladeRegistration.swift */,
+				C6B3B4A5B38DC9E67A6DFF77 /* BladeSurfaceTracker.swift */,
+				96B5776B2AECA9132DADBC48 /* MarkerStation.swift */,
+				FC9AE8C8354CE4991A96605F /* Practice.swift */,
+				2AAD8B946200EEE3924A9479 /* RepSummary.swift */,
+				E3CEFDCF5C9614F3336A3D4F /* StationReplay.swift */,
+				18862F023C43551652BB975E /* TissueLift.swift */,
+				E6C444143C530E05770DFB7B /* TrainerMarker.swift */,
 			);
 			name = Core;
 			path = Core;
@@ -179,13 +182,31 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		206E5290BDB6D8B743E5B2F6 /* TabletopTrainer */ = {
+		A54990DDBE8517A5AD72A4F1 /* TrainerWorkflowTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A14D87D976890B2D34D38EAC /* Build configuration list for PBXNativeTarget "TabletopTrainer" */;
+			buildConfigurationList = 6081F9EE78AE1F598E557483 /* Build configuration list for PBXNativeTarget "TrainerWorkflowTests" */;
 			buildPhases = (
-				42FEFCC5A7CDA0BFFFB0C3C7 /* Sources */,
-				8934EA21814435B4C4BF3D2A /* Frameworks */,
-				3A51838B9EC0D7A2D7BB819C /* Resources */,
+				A925472C97D2FB4320F41EE0 /* Sources */,
+				7EB14C62ABFB9B795281282D /* Frameworks */,
+				7EB2C840057CCDC63163A2FE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D19D38696B5F7A56CBBABC13 /* PBXTargetDependency */,
+			);
+			name = TrainerWorkflowTests;
+			productName = TrainerWorkflowTests;
+			productReference = 7D358AFB11D75A26A65314F9 /* TrainerWorkflowTests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		E1D35D0E1D7976E3AFD89407 /* TabletopTrainer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC3C534625E316FC9B12A1D5 /* Build configuration list for PBXNativeTarget "TabletopTrainer" */;
+			buildPhases = (
+				4D5201A306004EB9F0A20C63 /* Sources */,
+				0A31755C20755715A778956C /* Frameworks */,
+				6B3758B27C54628B02DE7801 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -193,37 +214,19 @@
 			);
 			name = TabletopTrainer;
 			productName = TabletopTrainer;
-			productReference = D005378D096C20DFD5B6A6F8 /* TabletopTrainer.app */;
+			productReference = 1D56A48FC6C4634AA80E3E20 /* TabletopTrainer.app */;
 			productType = "com.apple.product-type.application";
-		};
-		5FB17A92BB64F2E2FFCB1322 /* TrainerWorkflowTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = D3886AFFE15476EF75E976A9 /* Build configuration list for PBXNativeTarget "TrainerWorkflowTests" */;
-			buildPhases = (
-				A5A36AE1F29DC1E42046AD18 /* Sources */,
-				90CEA75059509EE4168722D5 /* Frameworks */,
-				83D42FDE0F62203A27C6210F /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				3EA6B75E38BAB4F2C7CF9B9C /* PBXTargetDependency */,
-			);
-			name = TrainerWorkflowTests;
-			productName = TrainerWorkflowTests;
-			productReference = 94C536F7CF295E2B35808A75 /* TrainerWorkflowTests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		43D17858F8E66C961956D0F6 /* Project object */ = {
+		6A4AE234A466FBC841784186 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 			};
-			buildConfigurationList = EE4A0565804CFCB0AE78461B /* Build configuration list for PBXProject "TabletopTrainer" */;
+			buildConfigurationList = 212B731C35F38492DFA025BE /* Build configuration list for PBXProject "TabletopTrainer" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -231,30 +234,30 @@
 				en,
 				Base,
 			);
-			mainGroup = 5CFCFFF74767AA0B931D947D;
+			mainGroup = 87C50D45443C7FF6AF8445AB;
 			minimizedProjectReferenceProxies = 0;
 			preferredProjectObjectVersion = 100;
-			productRefGroup = 5F138F255B51A8EFED764A4A /* Products */;
+			productRefGroup = BBE472BDE3E991A0278F67A9 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				206E5290BDB6D8B743E5B2F6 /* TabletopTrainer */,
-				5FB17A92BB64F2E2FFCB1322 /* TrainerWorkflowTests */,
+				E1D35D0E1D7976E3AFD89407 /* TabletopTrainer */,
+				A54990DDBE8517A5AD72A4F1 /* TrainerWorkflowTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		3A51838B9EC0D7A2D7BB819C /* Resources */ = {
+		6B3758B27C54628B02DE7801 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1D2CCB3ABD57D89B3DD34708 /* Assets.xcassets in Resources */,
-				B80009860D1EC0AD3270A330 /* TrainerHead.usdz in Resources */,
+				92D0824625F61797949F819C /* Assets.xcassets in Resources */,
+				AEE531BF57D9AACC5C4EBA91 /* TrainerHead.usdz in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		83D42FDE0F62203A27C6210F /* Resources */ = {
+		7EB2C840057CCDC63163A2FE /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -264,51 +267,52 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		42FEFCC5A7CDA0BFFFB0C3C7 /* Sources */ = {
+		4D5201A306004EB9F0A20C63 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0B12695DBACBC06178B9BF56 /* AirwayFrame.swift in Sources */,
-				AB2AB16FB3CFE2F5BFBFE652 /* BladeMotionPreview.swift in Sources */,
-				DC6ADCEB4C996C1B0E9DA9F6 /* FirebaseCoach.swift in Sources */,
-				55A0A08AE9FFF1047400AA1B /* FixturePractice.swift in Sources */,
-				50B7C40BD32B88657BF504A6 /* GuidedPractice.swift in Sources */,
-				9D723D60244455C5817F2135 /* LiveBlade.swift in Sources */,
-				B7B096358AF5D7CD329A6372 /* RecordedPractice.swift in Sources */,
-				EC1F017D56B58CE2BCA02F2A /* StationReplayView.swift in Sources */,
-				76779FA8D55EA0334C8A18A6 /* TablePlacement.swift in Sources */,
-				E11470E5EB2799E62D2BFD8E /* TrainerApp.swift in Sources */,
-				DF48A89DA6882B3C59CEE947 /* BladeRegistration.swift in Sources */,
-				EEBC76003B525D2F18A76792 /* BladeSurfaceTracker.swift in Sources */,
-				278D49D9F2864E088CA64E88 /* MarkerStation.swift in Sources */,
-				9D982A2D79F2CEC39FCE9A00 /* Practice.swift in Sources */,
-				426EAE6C92E80579B8EF96AB /* StationReplay.swift in Sources */,
-				DF429EC2073AEB08D760F342 /* TissueLift.swift in Sources */,
-				7DA1D056B44A7612DE4BCA14 /* TrainerMarker.swift in Sources */,
+				57476F879E23BFBCADB095AA /* AirwayFrame.swift in Sources */,
+				49FBA4CA08048E4004344AC0 /* BladeMotionPreview.swift in Sources */,
+				E22A0F61DFB7C88DBF6C8138 /* FirebaseCoach.swift in Sources */,
+				58B6A7AAD73A9F57B1DBF7CE /* FixturePractice.swift in Sources */,
+				E9E3A81B6FB84AD29B66E2A5 /* GuidedPractice.swift in Sources */,
+				94C5A8044A9B6B062BD03D40 /* LiveBlade.swift in Sources */,
+				AF31CC44DA25B27200FDA2D6 /* RecordedPractice.swift in Sources */,
+				19D0D3A365EA38E481840E30 /* StationReplayView.swift in Sources */,
+				F4CD47A3C4AB83F59FA47385 /* TablePlacement.swift in Sources */,
+				C57D606A7320CBCE9D4C2485 /* TrainerApp.swift in Sources */,
+				0879E614C2E54E52DE551A44 /* BladeRegistration.swift in Sources */,
+				FBDEA3AA55B153C05D59ADD3 /* BladeSurfaceTracker.swift in Sources */,
+				A97C2C79381603AF94BFCBEB /* MarkerStation.swift in Sources */,
+				DFFCC67BE1B144AF6511D2CD /* Practice.swift in Sources */,
+				2EE3ACB25D7394762F032AB6 /* RepSummary.swift in Sources */,
+				F5A3987632387BB27478E1C0 /* StationReplay.swift in Sources */,
+				EADBD82A737EE67F0715A1A5 /* TissueLift.swift in Sources */,
+				2C071D2F53D94B4925EB3149 /* TrainerMarker.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A5A36AE1F29DC1E42046AD18 /* Sources */ = {
+		A925472C97D2FB4320F41EE0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8C44A134705CCF9A9A5E2496 /* TrainerWorkflowTests.swift in Sources */,
+				34CE3B5CB563FA62C9E96672 /* TrainerWorkflowTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		3EA6B75E38BAB4F2C7CF9B9C /* PBXTargetDependency */ = {
+		D19D38696B5F7A56CBBABC13 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TabletopTrainer;
-			target = 206E5290BDB6D8B743E5B2F6 /* TabletopTrainer */;
-			targetProxy = 8A632AE48DE84614CAA94E88 /* PBXContainerItemProxy */;
+			target = E1D35D0E1D7976E3AFD89407 /* TabletopTrainer */;
+			targetProxy = EDE910A29A90CD9B6BC8BF24 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		A4CA220192B4CE5B765D4DF9 /* Debug */ = {
+		1A364230E2772C8CEFBCDD42 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
@@ -322,7 +326,117 @@
 			};
 			name = Debug;
 		};
-		A59FA8917575F70DA77D02F4 /* Debug */ = {
+		3F0CA494D18A3B97A0DD6B82 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		53DCDB1E502016228CBC0F6A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.intublade.tabletoptrainer.workflow;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = TabletopTrainer;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8EB395F880C00BC549D4903F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Airway Practice";
+				INFOPLIST_KEY_FirebaseAppCheckTokenAutoRefreshEnabled = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Place the virtual training head on the table.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.intublade.tabletoptrainer;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A9A7DE41BDF229D8AEFA3B9E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Airway Practice";
+				INFOPLIST_KEY_FirebaseAppCheckTokenAutoRefreshEnabled = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Place the virtual training head on the table.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.intublade.tabletoptrainer;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BEC125C66D82FC6B38BD009D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -383,147 +497,37 @@
 			};
 			name = Debug;
 		};
-		AA82F00D7F7C8E0814A42DE7 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
-		B7B5AA2447BC022A4CE2842A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.intublade.tabletoptrainer.workflow;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = TabletopTrainer;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		F4582090E16E2371A770A1ED /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Airway Practice";
-				INFOPLIST_KEY_FirebaseAppCheckTokenAutoRefreshEnabled = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Place the virtual training head on the table.";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = com.intublade.tabletoptrainer;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		F65C25CB15D743A51F82BA79 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Airway Practice";
-				INFOPLIST_KEY_FirebaseAppCheckTokenAutoRefreshEnabled = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Place the virtual training head on the table.";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = com.intublade.tabletoptrainer;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A14D87D976890B2D34D38EAC /* Build configuration list for PBXNativeTarget "TabletopTrainer" */ = {
+		212B731C35F38492DFA025BE /* Build configuration list for PBXProject "TabletopTrainer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				F65C25CB15D743A51F82BA79 /* Release */,
-				F4582090E16E2371A770A1ED /* Debug */,
+				BEC125C66D82FC6B38BD009D /* Debug */,
+				3F0CA494D18A3B97A0DD6B82 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		D3886AFFE15476EF75E976A9 /* Build configuration list for PBXNativeTarget "TrainerWorkflowTests" */ = {
+		6081F9EE78AE1F598E557483 /* Build configuration list for PBXNativeTarget "TrainerWorkflowTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				B7B5AA2447BC022A4CE2842A /* Release */,
-				A4CA220192B4CE5B765D4DF9 /* Debug */,
+				53DCDB1E502016228CBC0F6A /* Release */,
+				1A364230E2772C8CEFBCDD42 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		EE4A0565804CFCB0AE78461B /* Build configuration list for PBXProject "TabletopTrainer" */ = {
+		BC3C534625E316FC9B12A1D5 /* Build configuration list for PBXNativeTarget "TabletopTrainer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A59FA8917575F70DA77D02F4 /* Debug */,
-				AA82F00D7F7C8E0814A42DE7 /* Release */,
+				8EB395F880C00BC549D4903F /* Release */,
+				A9A7DE41BDF229D8AEFA3B9E /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 43D17858F8E66C961956D0F6 /* Project object */;
+	rootObject = 6A4AE234A466FBC841784186 /* Project object */;
 }

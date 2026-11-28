@@ -315,6 +315,53 @@ final class GuidedRepTests: XCTestCase {
         XCTAssertFalse(rep.matchedBothViews)
     }
 
+    func testSummaryWaitsForTheReview() {
+        captures()
+        XCTAssertNil(rep.summary)
+    }
+
+    func testSummaryCarriesTheReviewedFactsAndPointsToOneFocus() throws {
+        captures()
+        rep.answers[0] = answer(stop)
+        rep.submit()
+        rep.answers[1] = answer(partial)
+        rep.submit()
+        // Every answer matched. The recovered view was partial after a full first view.
+        let matched = try XCTUnwrap(rep.summary)
+        XCTAssertEqual(matched.focus, .recovery)
+        XCTAssertTrue(matched.facts.contains("showed less of the opening"))
+        XCTAssertTrue(matched.facts.contains("Every tag and estimate matched the reference."))
+
+        rep.answers[0].estimate = .partial
+        let low = try XCTUnwrap(rep.summary)
+        XCTAssertEqual(low.first.estimateGap, -2)
+        XCTAssertEqual(low.focus, .estimate)
+        XCTAssertTrue(low.facts.contains("Did not match the reference: the POGO estimate on the first view, 2 bands below the reference."))
+
+        rep.answers[1].opening = .unsure
+        XCTAssertEqual(rep.summary?.focus, .landmarks)
+
+        XCTAssertEqual(RepSummary.sessionFocus([matched, low, low]), .estimate)
+        XCTAssertNil(RepSummary.sessionFocus([]))
+        XCTAssertTrue(RepSummary.sessionFacts([matched, low]).contains("Rep 2: 4 of 4 landmark tags matched; POGO estimates -2 bands then matched"))
+    }
+
+    func testSessionRecordKeepsTheNewestTenReps() throws {
+        captures()
+        rep.answers[0] = answer(stop)
+        rep.submit()
+        rep.answers[1] = answer(partial)
+        rep.submit()
+        let summary = try XCTUnwrap(rep.summary)
+        var saved = Data()
+        for _ in 0..<12 { saved = SessionRecord.adding(try XCTUnwrap(rep.summary), to: saved) }
+        saved = SessionRecord.adding(summary, to: saved)
+        let kept = SessionRecord.reps(in: saved)
+        XCTAssertEqual(kept.count, SessionRecord.limit)
+        XCTAssertEqual(kept.last, summary)
+        XCTAssertEqual(SessionRecord.reps(in: Data("not a session".utf8)), [])
+    }
+
     private func start(at t: Double = 0) {
         rep.observe(stop, at: t)
         XCTAssertTrue(rep.identify(stop.region(for: .epiglottis)!.center))

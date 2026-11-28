@@ -30,7 +30,9 @@ enum GuidedLesson {
 
 struct GuidedPractice: View {
     @Environment(\.scenePhase) private var phase
+    @AppStorage(SessionRecord.key) private var savedSession = Data()
     @State private var rep = GuidedRep()
+    @State private var reviewed: RepSummary?
     @State private var level = 0
     @State private var useBlade = false
     @State private var baseline: Float?
@@ -59,6 +61,11 @@ struct GuidedPractice: View {
         .navigationTitle(rep.stage == .review ? "Rep review" : "Guided airway practice")
         .navigationBarTitleDisplayMode(.inline)
         .tint(trainerTint)
+        .onChange(of: rep.stage) { _, stage in
+            guard stage == .review, let summary = rep.summary else { return }
+            reviewed = summary
+            savedSession = SessionRecord.adding(summary, to: savedSession)
+        }
         .onChange(of: phase) { _, state in
             guard state != .active, rep.capturing else { return }
             if useBlade { rep.pauseTracking() }
@@ -166,10 +173,7 @@ struct GuidedPractice: View {
                         }
                     }
                 }
-                if FirebaseCoach.isConfigured {
-                    Text("Next rep").font(.headline)
-                    CoachPanel(coachRequest: CoachRequest(guided: rep))
-                }
+                if let reviewed { NextRep(summary: reviewed) }
                 Button("Try another rep", action: reset).buttonStyle(.borderedProminent).tint(trainerActionFill)
             }.padding(20).frame(maxWidth: 620).frame(maxWidth: .infinity)
         }
@@ -185,6 +189,7 @@ struct GuidedPractice: View {
 
     private func reset() {
         rep = GuidedRep()
+        reviewed = nil
         hint = ""
         level = 0
         baseline = nil

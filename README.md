@@ -1,50 +1,87 @@
-# Tabletop airway trainer for iOS
+# Airway Practice
 
-A standalone training prototype. The goal is to place a virtual mannequin on a table and use a physical IntuBlade to practice finding, losing, and recovering the simulated view.
+Airway Practice is an iPhone trainer for one part of video laryngoscopy: finding the view of the airway, losing it, and getting it back. It is for paramedics, residents and students who have a phone, and do not have a simulation lab on hand.
 
-Open `TabletopTrainer.xcodeproj`, choose the **TabletopTrainer** scheme, and run it on an iOS 26+ simulator. Select **Try recorded practice**, play the synthetic sequence, and mark the first and recovered frames. Answer the two landmark questions and estimate visible glottic length on each frame. The app reveals the two answers together and saves the two most recent completed reps locally. Use **Explore** to see the fixture labels before an unaided rep.
+It was built for #BuildHybridAI on iOS. A coach reads each practice rep with Apple's on-device model and falls back to Gemini, both through one Firebase AI Logic hybrid session.
 
-The blade-enabled build uses the blade video for tabletop placement and practice. The head is a shaped shell with an original generated face texture.
+## Why it exists
 
-Run `swift test` from this directory for recovery and scoring checks. Run the **TabletopTrainer** scheme's tests on an iPhone simulator for the end-to-end recorded exercise. View [development notes](BUILD-LOG.md) for the verified milestones.
+- Trainees need at least 50 intubations to reach 90% success within two attempts, and that figure comes mostly from elective cases ([Buis et al., 2016](https://pubmed.ncbi.nlm.nih.gov/26711127/)).
+- A good view matters. In a national emergency airway registry study of trauma patients, first-pass success was 90% with video laryngoscopy and 79% with direct laryngoscopy ([PubMed 34417072](https://pubmed.ncbi.nlm.nih.gov/34417072/)).
+- The usual way to rehearse is a manikin. Laerdal lists its adult Airway Management Trainer at $3,190 ([Laerdal](https://laerdal.com/us/item/25000033)).
 
+A learner can lose the view many times on a phone before the first time it happens with a patient.
 
-## Firebase research variant
+## What it does
 
-The default scheme runs the full recorded practice with the local answer card. For the separate Firebase build, place the standalone trainer’s research-only `GoogleService-Info.plist` here and run `TRAINER_FIREBASE=1 ruby generate.rb` with the xcodeproj gem installed. Open `TabletopTrainerFirebase.xcodeproj`. The generator pins Firebase Apple SDK 12.19.3, the release line with the documented iOS hybrid session. Register the trainer bundle ID in your own Firebase project, enable AI Logic with the Gemini Developer API, and let it enforce App Check.
+- **A guided rep.** Find the epiglottis, lift to a useful view of the glottic opening and mark it, ease off until it is gone, then get it back and mark it again.
+- **Answers before feedback.** On each marked view the learner tags the epiglottis and the opening and estimates how much of the opening was visible (POGO). Nothing is graded until both views are answered.
+- **A review.** The reference outlines and ranges appear next to the learner's own.
+- **A drill we wrote.** The review always shows one of four reviewed drills, chosen from the rep's results by plain code.
+- **A coach for the rep.** A model reads the rep and writes one observation and one question to carry into the next rep.
+- **A debrief for the session.** A model reads up to ten saved reps, writes the pattern across them, and puts our drills in order.
 
-App Check accepts a debug token for development. Register a token under App Check, Apps, Manage debug tokens. Add it to your local `GoogleService-Info.plist` as the string `APP_CHECK_DEBUG_TOKEN`, and the app passes it to the debug provider on a phone or in the simulator. A simulator build with no token prints a generated one in the Xcode log for you to register. Set `TRAINER_APP_ATTEST=1` to build with the App Attest entitlement for a phone build that carries no debug token. Set `TRAINER_FIREBASE_CONFIG` to use a configuration file stored elsewhere.
+## How it uses Firebase AI Logic
 
-The coach appears on the review screen of the guided rep and the recorded rep. **Coach on this iPhone** requests on-device inference only. **Allow cloud fallback** requires a separate choice for the current rep and opens a hybrid session, with Apple’s on-device model first and Gemini second. The coach accepts one of two predefined lesson objectives and leaves the deterministic answer card visible. It sends only the synthetic outcome and POGO estimate and reference bands. Keep the Firebase config, credentials, and any debug token out of published files.
+Both coaching tasks run through `FirebaseAI.generativeModelSession` with a hybrid model, in [App/FirebaseCoach.swift](App/FirebaseCoach.swift). The two tasks use the two models in opposite orders.
 
-`testGuidedRepReviewGetsHybridCoaching` walks a guided rep in the simulator, allows the cloud fallback and waits for a coached answer. It skips when no Firebase project is configured. Use one synthetic rep on a phone to verify airplane-mode local coaching and the deterministic result when the model cannot provide an approved objective.
-
-## Live blade motion on a research iPhone
-
-With access to the licensed device frameworks, set `TRAINER_BLADE_SDK` to their local directory and run `ruby generate.rb`. Build the generated **TabletopTrainerBlade** project for the phone. The SDK requires versioned app metadata. The generated project contains local paths and is excluded from source control.
-
-Print the [US Letter trainer QR sheet](Artwork/trainer-qr-print-letter.pdf) at **Actual Size (100%)**. Check that the distance between the two ruler ticks is 40 mm. If your print was resized, open **QR size** in blade practice and enter the measured width of the black square in millimeters, excluding the white border. Saving a different width starts a new reference at the teeth. The optional placed-head station uses the standard 40 mm sheet. Lay the sheet flat on the table. Choose **Practice with blade**. Hold the whole code in the blade view. Tracking automatically starts the rep at a preset angle just inside the teeth. In the research scene, forward and backward blade travel follows the bend from mouth to throat. Blade turns and sideways movement steer the view. Leave the print flat and still. After the first lock, the blade camera tracks overlapping detail on the tabletop, including when the QR leaves the frame. If the blade sees too little detail, the airway holds its last view. Aim back toward the same surface or the print to resume. A video interruption pauses the rep in place. After reconnecting, show the same stationary QR to resume. Leaving blade practice or changing the print width clears the session. Tap **Reset to teeth** to start again from the current blade position.
-
-The optional local build input `TRAINER_RESEARCH_SCENE` accepts an authorized, meter-scale USDZ named `PrivateAirway.usdz` in camera-local coordinates. It is used in the live-motion screen. The default renderer uses schematic geometry.
-
-For a private single-mesh airway with vertex colors, [the Blender authoring script](Tools/author_airway.py) creates an editable Blender scene and a textured USDZ for the research build. Run it on macOS with Blender 4.2's Python module, NumPy, and the Apple USD tools:
-
-```sh
-python Tools/author_airway.py /path/to/original/PrivateAirway.usdz /path/to/private/output
+```mermaid
+flowchart LR
+    R[One rep's results] --> A[Apple on-device model]
+    A -- unavailable, and the learner said yes for this rep --> G[Gemini]
+    S[Up to ten reps] --> G2[Gemini]
+    G2 -- no connection, or the call fails --> A2[Apple on-device model]
 ```
 
-For regional tissue colors and surface finishes, add `--region-manifest /path/to/mesh.json`. The matching binary mesh and landmark labels must sit beside that manifest as `mesh.bin` and `mesh.landmarks.json`.
+| Task | First model | Fallback | Why |
+|---|---|---|---|
+| Note on one rep | Apple Foundation Models, on the iPhone | Gemini, after a yes for that rep | The input is five sentences. On the phone it is private, free and works with no signal. |
+| Debrief of a session | Gemini | Apple Foundation Models | Reading ten reps and ranking drills is where the larger model is visibly better. The phone still answers offline. |
 
-For the studio pass, install the Blender authoring add-ons [Ucupaint](https://github.com/ucupumar/ucupaint/tree/64f829b), [ActionPoser](https://github.com/Arminando/ActionPoser/tree/b26a7e8) and [Tissue](https://github.com/alessandro-zomparelli/tissue/tree/d7f4c32) on the authoring machine. Add `--studio` to the regional authoring command. The studio mesh needs tongue, epiglottis and cord labels and a lift field. In the saved Blender scene, move the **Lift** pose bone along local X from 0 to 10 mm to preview rest, partial lift and full exposure. The exporter bakes the materials and samples the pose for the phone.
+- **Structured output.** Each answer is a `@Generable` type (`RepNote`, `SessionNote`), so both models return the same fields. Text that is empty or too long is dropped, and the drill we wrote stays on screen.
+- **The route is shown.** Every answer is labelled "On-device coaching" or "Cloud coaching", from the model version in the response.
+- **App Check** is enforced on the cloud call.
+- **Remote Config** can change the Gemini model (`coach_cloud_model`) and the coach's instructions (`coach_instructions`) without a new build. The defaults in the app apply until a fetch succeeds.
 
-If that mesh provides a lift field and vallecula landmark, the live renderer also responds to tracked blade elevation near the pocket. Lowering or withdrawing the blade releases the tissue. This is a pose-driven training approximation.
+### What a model is sent
 
-A measured blade profile can register the camera path and contact tip together on a particular studio export. Run the registration step before generating the local research project.
+Only the results of a simulated rep: whether each tag matched, the estimated and reference POGO ranges, and the seconds between the two marks. No image, no name and no patient data. [Core/RepSummary.swift](Core/RepSummary.swift) builds that text and is covered by tests.
 
-```sh
-python Tools/register_blade.py private/studio/PrivateAirway.usdz private/blade-guide.json private/registered/PrivateAirway.usdz
-```
+## Run it
 
-The profile names the source package by `airway_sha256`. Supply `tip_in_lens_m` in lens coordinates, with forward along −Z. In airway space supply `entry_lens_m`, `middle_tip_m`, `seated_tip_m` on the resting pocket and `raised_tip_m` along its lift axis. Supply unit lens quaternions `entry_wxyz` and `seated_wxyz` in scalar-first order. The trainer derives lens travel from the resulting curve. It carries one rigid lens-to-tip offset through advance, rotation, lift and withdrawal. Older research assets continue to use their existing path.
+| Requirement | Version |
+|---|---|
+| Xcode | 26 or later |
+| iOS simulator or iPhone | iOS 26 or later |
+| On-device coaching | An iPhone or Mac with Apple Intelligence |
 
-Pass the exported `/path/to/private/output/PrivateAirway.usdz` as `TRAINER_RESEARCH_SCENE` when generating the blade-enabled project. Store the source mesh, generated textures, Blender scene and rendered previews in the private workspace.
+**Without Firebase.** Open `TabletopTrainer.xcodeproj`, choose the **TabletopTrainer** scheme and run it in a simulator. Choose **Start a guided rep**. The rep, the review and the drill all work. The public build draws a schematic airway.
+
+**With your own Firebase project.**
+
+1. Create a Firebase project and register an iOS app with bundle ID `com.intublade.tabletoptrainer`.
+2. Turn on AI Logic with the Gemini Developer API, and let it enforce App Check.
+3. Put the project's `GoogleService-Info.plist` in this folder. It is ignored by git.
+4. Under App Check, register a debug token and add it to that plist as the string `APP_CHECK_DEBUG_TOKEN`.
+5. Run `TRAINER_FIREBASE=1 ruby generate.rb` (it needs the `xcodeproj` gem) and open `TabletopTrainerFirebase.xcodeproj`.
+
+Finish a guided rep and use **Coach on this iPhone** or **Allow cloud fallback** on the review. After two reps, **Debrief guided reps** appears on the first screen.
+
+## Tests
+
+- `swift test` runs 30 checks of the rep's rules, the summary a model is sent and the saved session.
+- The scheme's UI tests walk a rep in the simulator. With a Firebase project they also ask the coach, run a debrief, and run a debrief against a Gemini model that does not exist, which has to come back from the on-device model.
+
+## What is not done
+
+- No learner has been tested with it.
+- The on-device coach has been seen in the iOS simulator and not yet on an iPhone.
+- The rep is driven by on-screen Lift and Release buttons. Driving it from a real blade is research work, described in [docs/RESEARCH-BUILD.md](docs/RESEARCH-BUILD.md).
+- The drills and reference ranges are authored for this exercise and need independent review.
+- It does not replace a manikin. There is no tissue feel and no tube.
+
+[BUILD-LOG.md](BUILD-LOG.md) is the dated record of what was built, what failed and what was measured.
+
+## License
+
+Apache 2.0. See [LICENSE](LICENSE).

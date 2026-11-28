@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "206E5290BDB6D8B743E5B2F6"
+               BlueprintIdentifier = "E1D35D0E1D7976E3AFD89407"
                BuildableName = "TabletopTrainer.app"
                BlueprintName = "TabletopTrainer"
                ReferencedContainer = "container:TabletopTrainer.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "206E5290BDB6D8B743E5B2F6"
+            BlueprintIdentifier = "E1D35D0E1D7976E3AFD89407"
             BuildableName = "TabletopTrainer.app"
             BlueprintName = "TabletopTrainer"
             ReferencedContainer = "container:TabletopTrainer.xcodeproj">
@@ -41,7 +41,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5FB17A92BB64F2E2FFCB1322"
+               BlueprintIdentifier = "A54990DDBE8517A5AD72A4F1"
                BuildableName = "TrainerWorkflowTests.xctest"
                BlueprintName = "TrainerWorkflowTests"
                ReferencedContainer = "container:TabletopTrainer.xcodeproj">
@@ -63,7 +63,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "206E5290BDB6D8B743E5B2F6"
+            BlueprintIdentifier = "E1D35D0E1D7976E3AFD89407"
             BuildableName = "TabletopTrainer.app"
             BlueprintName = "TabletopTrainer"
             ReferencedContainer = "container:TabletopTrainer.xcodeproj">
@@ -80,7 +80,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "206E5290BDB6D8B743E5B2F6"
+            BlueprintIdentifier = "E1D35D0E1D7976E3AFD89407"
             BuildableName = "TabletopTrainer.app"
             BlueprintName = "TabletopTrainer"
             ReferencedContainer = "container:TabletopTrainer.xcodeproj">

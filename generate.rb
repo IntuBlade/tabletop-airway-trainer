@@ -37,7 +37,7 @@ if firebase
   package.repositoryURL = 'https://github.com/firebase/firebase-ios-sdk.git'
   package.requirement = { 'kind' => 'exactVersion', 'version' => '12.19.3' }
   project.root_object.package_references << package
-  %w[FirebaseAILogic FirebaseAppCheck FirebaseCore].each do |product|
+  %w[FirebaseAILogic FirebaseAppCheck FirebaseCore FirebaseRemoteConfig].each do |product|
     dependency = project.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
     dependency.package = package
     dependency.product_name = product

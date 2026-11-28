@@ -220,3 +220,18 @@ The simulator now has an on-device model, so the hybrid session no longer falls 
 A lesson from capturing the demo: `simctl io recordVideo` writes a frame only when the screen changes, and its files lost or misplaced screens that changed without a touch. A coach answer that arrived during a pause never appeared in the video, although the test had read its label. We captured the coach screens as timed screenshots instead.
 
 The printed practice mouth is now a holder for the blade with no sensor, controller or magnet. Its first print failed on the first layer. A second plate with brims and a slower first layer was printing when this was written.
+### November 28, 2026 — both models get a real job
+
+The coach used to pick one of two lessons we wrote. Plain code could do that, and the hybrid session was doing almost nothing. We rebuilt it.
+
+A rep is now reduced to a short summary: whether each tag matched, the estimated and reference POGO ranges, and the seconds between the two marks. Plain code picks one of four drills from it, and that drill is always on the review. A model, when the learner asks one, reads the same summary and writes one observation and one question. Both come back as a structured answer, so the on-device model and Gemini return the same fields.
+
+The session debrief is new. The phone keeps the last ten guided reps. Gemini reads them first, writes the pattern across them and puts our drills in order. If the cloud call fails, the hybrid session falls back to the on-device model. A simulator test asks for a Gemini model that does not exist, and the debrief came back labelled "On-device coaching".
+
+We first let the models write the drills. Gemini wrote one about "controlled slow insertions", which is technique advice nobody here reviewed. The models now write the observation, the question and the session pattern, and they only choose the order of drills we wrote.
+
+The two models differ in a way worth showing. On one rep, both named the POGO estimate that was one band above the reference. On ten reps, the on-device model ranked landmarks first although every tag had matched, and Gemini ranked the POGO estimate first. That is why the debrief asks Gemini first.
+
+Remote Config can now change the Gemini model and the coach's instructions. No values are set in the console yet, so the defaults in the app apply.
+
+All 30 core tests pass. Four simulator runs passed against the live project: on-device, cloud with the on-device model switched off, the debrief through Gemini, and the debrief falling back to the phone. One earlier on-device run today returned no answer and left nothing in the log, so the coach now logs why an answer was missing. The on-device route is still unverified on an iPhone. The four drills and the 12-second "slow recovery" cutoff are ours and have not had clinical review.

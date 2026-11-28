@@ -200,6 +200,11 @@ struct PracticeReview: View {
 
     private var result: Recovery { path.recovery(first: rep.first, last: rep.recovered) }
 
+    private var summary: RepSummary? {
+        RepSummary(first: path.frames[rep.first], recovered: path.frames[rep.recovered], answers: rep.answers,
+                   recoverySeconds: path.frames[rep.recovered].time - path.frames[rep.first].time)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -225,10 +230,12 @@ struct PracticeReview: View {
                 AirwayFrame(frame: path.frames[min(Int(replay), path.frames.count - 1)], showReference: true)
                 Slider(value: $replay, in: 0...Double(path.frames.count - 1), step: 1) { Text("Replay position") }
 
-                Text("Next rep").font(.headline)
-                Text(result == .recovered ? "Try recovering the view at a different blade angle." :
-                        "On your next rep, make the loss of view clear before you mark the return.")
-                if FirebaseCoach.isConfigured { CoachPanel(coachRequest: CoachRequest(rep: rep, path: path)) }
+                if result == .recovered, let summary {
+                    NextRep(summary: summary)
+                } else {
+                    Text("Next rep").font(.headline)
+                    Text("On your next rep, make the loss of view clear before you mark the return.")
+                }
                 if let retry {
                     Button("Try another rep", action: retry).buttonStyle(.borderedProminent).tint(trainerActionFill).controlSize(.large)
                 }

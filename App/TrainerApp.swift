@@ -47,11 +47,14 @@ let trainerTint = Color(uiColor: UIColor { traits in
 
 private struct TrainerHome: View {
     @AppStorage("trainer-reps") private var savedReps = Data()
+    @AppStorage(SessionRecord.key) private var savedSession = Data()
     @State private var showingClear = false
 
     private var history: [CompletedRep] {
         (try? JSONDecoder().decode([CompletedRep].self, from: savedReps)) ?? []
     }
+
+    private var session: [RepSummary] { SessionRecord.reps(in: savedSession) }
 
     var body: some View {
         NavigationStack {
@@ -76,6 +79,12 @@ private struct TrainerHome: View {
                             Label("Start a guided rep", systemImage: "scope")
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }.buttonStyle(.borderedProminent).tint(trainerActionFill)
+                        if session.count >= 2 {
+                            NavigationLink { SessionDebrief(reps: session) } label: {
+                                Label("Debrief \(session.count) guided reps", systemImage: "list.bullet.clipboard")
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }.buttonStyle(.bordered)
+                        }
                         #if canImport(BaseCamera)
                         #if FIXTURE_TRACKING
                         NavigationLink("Wall and slider practice") { FixturePractice() }
@@ -101,7 +110,7 @@ private struct TrainerHome: View {
                         }.buttonStyle(.bordered)
                     }
 
-                    if !history.isEmpty {
+                    if !history.isEmpty || !session.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Recent practice").font(.headline)
                             ForEach(history) { rep in
@@ -124,7 +133,10 @@ private struct TrainerHome: View {
             .navigationTitle("Airway practice")
             .tint(trainerTint)
             .confirmationDialog("Clear the saved practice reps?", isPresented: $showingClear, titleVisibility: .visible) {
-                Button("Clear history", role: .destructive) { savedReps = Data() }
+                Button("Clear history", role: .destructive) {
+                    savedReps = Data()
+                    savedSession = Data()
+                }
             }
         }
     }

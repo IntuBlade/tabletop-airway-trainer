@@ -1,0 +1,164 @@
+import Foundation
+
+/// What one rep showed, in the terms the review screen uses. It is the only
+/// thing a coaching model is sent, and the record a session debrief reads.
+struct RepSummary: Codable, Equatable, Identifiable {
+    struct MarkedView: Codable, Equatable {
+        let epiglottis: Finding
+        let opening: Finding
+        let estimate: Opening
+        let reference: Opening
+
+        var tagsMatch: Bool { epiglottis == .correct && opening == .correct }
+
+        /// Bands between the learner's estimate and the reference. Negative is an underestimate.
+        var estimateGap: Int { RepSummary.rank(estimate) - RepSummary.rank(reference) }
+
+        /// Each answer on this view that differs from the reference, in words.
+        fileprivate func mismatches(on view: String) -> [String] {
+            var found = [String]()
+            if epiglottis != .correct { found.append("the epiglottis tag on the \(view) view") }
+            if opening != .correct { found.append("the glottic opening tag on the \(view) view") }
+            if estimateGap != 0 {
+                let bands = "\(abs(estimateGap)) band\(abs(estimateGap) == 1 ? "" : "s")"
+                found.append("the POGO estimate on the \(view) view, \(bands) \(estimateGap < 0 ? "below" : "above") the reference")
+            }
+            return found
+        }
+
+        fileprivate var facts: String {
+            let estimated: String = switch estimateGap {
+            case 0: "the estimate matches"
+            case ..<0: "the estimate is \(-estimateGap) band\(estimateGap == -1 ? "" : "s") below the reference"
+            default: "the estimate is \(estimateGap) band\(estimateGap == 1 ? "" : "s") above the reference"
+            }
+            return "epiglottis tag \(RepSummary.phrase(epiglottis)); glottic opening tag \(RepSummary.phrase(opening)); "
+                + "estimated \(estimate.band) open against a reference of \(reference.band), so \(estimated)."
+        }
+    }
+
+    /// The one skill a rep points to. Each has a drill we wrote.
+    enum Focus: String, Codable, CaseIterable {
+        case landmarks, estimate, recovery, angle
+
+        var title: String {
+            switch self {
+            case .landmarks: "Landmarks"
+            case .estimate: "POGO estimate"
+            case .recovery: "Recovery"
+            case .angle: "A different angle"
+            }
+        }
+
+        var drill: String {
+            switch self {
+            case .landmarks: "Tag the epiglottis and the opening on each view before you pick a range, then check each tag against its outline."
+            case .estimate: "Say your POGO range out loud before you select it, then compare it with the reference range."
+            case .recovery: "Ease off until the opening is gone, then bring back the same amount of opening you marked first."
+            case .angle: "See if you can recover the view at a different angle."
+            }
+        }
+    }
+
+    /// A recovery slower than this many seconds is worth practising. Authored for this exercise.
+    static let slowRecovery = 12.0
+
+    var id = UUID()
+    var date = Date()
+    let first: MarkedView
+    let recovered: MarkedView
+    let recoverySeconds: Double
+
+    /// Nil unless both marked frames have a reference opening and both answers are complete.
+    init?(first: PracticeFrame, recovered: PracticeFrame, answers: [StillAnswer], recoverySeconds: Double) {
+        guard answers.count == 2, recoverySeconds >= 0,
+              let first = MarkedView(frame: first, answer: answers[0]),
+              let recovered = MarkedView(frame: recovered, answer: answers[1]) else { return nil }
+        self.first = first
+        self.recovered = recovered
+        self.recoverySeconds = recoverySeconds
+    }
+
+    var recoveredLessOpening: Bool { Self.rank(recovered.reference) < Self.rank(first.reference) }
+
+    /// The focus the facts point to with no model involved. The review screen
+    /// shows its drill whether or not a model answers.
+    var focus: Focus {
+        if !first.tagsMatch || !recovered.tagsMatch { return .landmarks }
+        if first.estimateGap != 0 || recovered.estimateGap != 0 { return .estimate }
+        if recoveredLessOpening || recoverySeconds > Self.slowRecovery { return .recovery }
+        return .angle
+    }
+
+    /// The rep in plain sentences, for a coaching model.
+    var facts: String {
+        let compared = recoveredLessOpening ? "less of" :
+            Self.rank(recovered.reference) > Self.rank(first.reference) ? "more of" : "the same amount of"
+        let mismatches = first.mismatches(on: "first") + recovered.mismatches(on: "recovered")
+        return """
+        The learner marked a useful view, lost it, and marked a recovered view \(Int(recoverySeconds.rounded())) seconds after the first mark.
+        First marked view: \(first.facts)
+        Recovered view: \(recovered.facts)
+        The recovered view showed \(compared) the opening compared with the first.
+        \(mismatches.isEmpty ? "Every tag and estimate matched the reference." : "Did not match the reference: \(mismatches.joined(separator: "; ")).")
+        """
+    }
+
+    /// Several reps, oldest first, one line each, for a session debrief.
+    static func sessionFacts(_ reps: [RepSummary]) -> String {
+        reps.enumerated().map { index, rep in
+            let tags = [rep.first.epiglottis, rep.first.opening, rep.recovered.epiglottis, rep.recovered.opening]
+            let gaps = [rep.first.estimateGap, rep.recovered.estimateGap].map { $0 == 0 ? "matched" : "\($0 > 0 ? "+" : "")\($0) bands" }
+            return "Rep \(index + 1): \(tags.filter { $0 == .correct }.count) of 4 landmark tags matched; "
+                + "POGO estimates \(gaps[0]) then \(gaps[1]); recovered in \(Int(rep.recoverySeconds.rounded())) seconds"
+                + (rep.recoveredLessOpening ? " with less of the opening than the first view." : ".")
+        }.joined(separator: "\n")
+    }
+
+    /// The focus most reps in a session point to. Ties go to the earlier case.
+    static func sessionFocus(_ reps: [RepSummary]) -> Focus? {
+        var commonest: Focus?
+        var most = 0
+        for focus in Focus.allCases {
+            let count = reps.filter { $0.focus == focus }.count
+            if count > most {
+                commonest = focus
+                most = count
+            }
+        }
+        return commonest
+    }
+
+    private static func rank(_ opening: Opening) -> Int { Opening.allCases.firstIndex(of: opening)! }
+
+    private static func phrase(_ finding: Finding) -> String {
+        switch finding {
+        case .correct: "matches the reference"
+        case .different: "does not match the reference"
+        case .unsure: "was marked unsure"
+        case .withheld: "was not scored"
+        }
+    }
+}
+
+/// The guided reps kept on the phone for a session debrief, oldest first.
+enum SessionRecord {
+    static let key = "trainer-guided-reps"
+    static let limit = 10
+
+    static func reps(in data: Data) -> [RepSummary] {
+        (try? JSONDecoder().decode([RepSummary].self, from: data)) ?? []
+    }
+
+    static func adding(_ rep: RepSummary, to data: Data) -> Data {
+        (try? JSONEncoder().encode(Array((reps(in: data) + [rep]).suffix(limit)))) ?? data
+    }
+}
+
+private extension RepSummary.MarkedView {
+    init?(frame: PracticeFrame, answer: StillAnswer) {
+        guard let reference = frame.opening, let estimate = answer.estimate else { return nil }
+        self.init(epiglottis: frame.assess(answer.epiglottis, for: .epiglottis),
+                  opening: frame.assess(answer.opening, for: .opening), estimate: estimate, reference: reference)
+    }
+}
