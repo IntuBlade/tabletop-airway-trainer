@@ -13,5 +13,5 @@ esac
 [[ -f "$2" && -n "$3" && ! -e "$4" ]] || { echo "Check run file, device ID and new result path." >&2; exit 2; }
 export TEST_RUNNER_INT4186_PHASE="$1"
 exec xcodebuild test-without-building -xctestrun "$2" -destination "platform=iOS,id=$3" \
-  -parallel-testing-enabled NO -test-iterations 1 -resultBundlePath "$4" \
+  -parallel-testing-enabled NO -resultBundlePath "$4" \
   "-only-testing:TrainerWorkflowTests/FrozenCoachingTests/$method"
