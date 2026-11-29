@@ -12,7 +12,9 @@
       },
       "radiusX": 0.13125,
       "radiusY": 0.2325
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 1,
@@ -27,7 +29,9 @@
       },
       "radiusX": 0.1359375,
       "radiusY": 0.1775
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 2,
@@ -42,7 +46,9 @@
       },
       "radiusX": 0.1359375,
       "radiusY": 0.1525
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 3,
@@ -58,7 +64,9 @@
       "radiusX": 0.1328125,
       "radiusY": 0.145
     },
-    "ambiguous": "opening"
+    "ambiguous": "opening",
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 4,
@@ -81,7 +89,9 @@
       },
       "radiusX": 0.0796875,
       "radiusY": 0.025
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 5,
@@ -104,7 +114,9 @@
       },
       "radiusX": 0.06875,
       "radiusY": 0.0625
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 6,
@@ -127,7 +139,9 @@
       },
       "radiusX": 0.0625,
       "radiusY": 0.0825
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 7,
@@ -150,7 +164,9 @@
       },
       "radiusX": 0.0546875,
       "radiusY": 0.1
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 8,
@@ -173,7 +189,9 @@
       },
       "radiusX": 0.0515625,
       "radiusY": 0.1075
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 9,
@@ -196,7 +214,9 @@
       },
       "radiusX": 0.0515625,
       "radiusY": 0.1075
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 10,
@@ -219,7 +239,9 @@
       },
       "radiusX": 0.0515625,
       "radiusY": 0.1075
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 11,
@@ -242,7 +264,9 @@
       },
       "radiusX": 0.0515625,
       "radiusY": 0.1075
-    }
+    },
+    "tracked": true,
+    "plausible": true
   },
   {
     "id": 12,
@@ -265,6 +289,8 @@
       },
       "radiusX": 0.0515625,
       "radiusY": 0.1075
-    }
+    },
+    "tracked": true,
+    "plausible": true
   }
 ]
