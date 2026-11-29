@@ -14,6 +14,8 @@ struct RepSummary: Codable, Equatable, Identifiable {
         /// Bands between the learner's estimate and the reference. Negative is an underestimate.
         var estimateGap: Int { RepSummary.rank(estimate) - RepSummary.rank(reference) }
 
+        var estimateDifference: String { RepSummary.bandDifference(estimateGap) }
+
         /// Each answer on this view that differs from the reference, in words.
         fileprivate func mismatches(on view: String) -> [String] {
             var found = [String]()
@@ -65,6 +67,7 @@ struct RepSummary: Codable, Equatable, Identifiable {
 
     var id = UUID()
     var date = Date()
+    var lessonRevision: GuidedLesson.Revision?
     let first: MarkedView
     let recovered: MarkedView
     let recoverySeconds: Double
@@ -80,6 +83,19 @@ struct RepSummary: Codable, Equatable, Identifiable {
     }
 
     private var referenceBandChange: Int { Self.rank(recovered.reference) - Self.rank(first.reference) }
+
+    var referenceChange: String { Self.bandDifference(referenceBandChange) }
+
+    var landmarkMatchCount: String {
+        let scored = scoredLandmarkFindings
+        return "\(scored.filter { $0 == .correct }.count) of \(scored.count)"
+    }
+
+    private static func bandDifference(_ gap: Int) -> String {
+        guard gap != 0 else { return "Same band" }
+        let count = abs(gap)
+        return "\(count) band\(count == 1 ? "" : "s") \(gap > 0 ? "above" : "below")"
+    }
 
     var recoveredLessOpening: Bool { referenceBandChange < 0 }
 
@@ -132,9 +148,11 @@ struct RepSummary: Codable, Equatable, Identifiable {
         """
     }
 
-    private var scoredLandmarkFindings: [Finding] {
-        [first.epiglottis, first.opening, recovered.epiglottis, recovered.opening].filter { $0 != .withheld }
+    fileprivate var landmarkFindings: [Finding] {
+        [first.epiglottis, first.opening, recovered.epiglottis, recovered.opening]
     }
+
+    private var scoredLandmarkFindings: [Finding] { landmarkFindings.filter { $0 != .withheld } }
 
     /// Totals followed by the individual reps, oldest first, for a session debrief.
     static func sessionFacts(_ reps: [RepSummary]) -> String {
@@ -234,6 +252,23 @@ enum SessionRecord {
 
     static func reps(in data: Data) -> [RepSummary] {
         (try? JSONDecoder().decode([RepSummary].self, from: data)) ?? []
+    }
+
+    /// Older summaries have the same findings but can come from different lessons.
+    /// Keep them for the debrief and require a known revision for comparisons.
+    static func baseline(for focus: RepSummary.Focus, comparing current: RepSummary, in data: Data) -> RepSummary? {
+        guard let revision = current.lessonRevision else { return nil }
+        return reps(in: data).last { prior in
+            guard prior.lessonRevision == revision, prior.id != current.id else { return false }
+            switch focus {
+            case .landmarks:
+                return zip(prior.landmarkFindings, current.landmarkFindings).contains { $0 != .withheld && $1 != .withheld }
+            case .estimate:
+                return true
+            case .recovery, .angle:
+                return prior.recoverySeconds >= 0 && prior.recoverySeconds.isFinite
+            }
+        }
     }
 
     static func adding(_ rep: RepSummary, to data: Data) -> Data {

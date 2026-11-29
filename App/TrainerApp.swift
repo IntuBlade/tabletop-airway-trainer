@@ -99,12 +99,7 @@ private struct TrainerHome: View {
                             Label("Start a guided rep", systemImage: "scope")
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }.buttonStyle(.borderedProminent).tint(trainerActionFill)
-                        if session.count >= 2 {
-                            NavigationLink { SessionDebrief(reps: session) } label: {
-                                Label("Debrief \(session.count) guided reps", systemImage: "list.bullet.clipboard")
-                                    .frame(maxWidth: .infinity, minHeight: 44)
-                            }.buttonStyle(.bordered)
-                        }
+                        PersonalDebriefLink(reps: session)
                         #if canImport(BaseCamera)
                         #if FIXTURE_TRACKING
                         NavigationLink("Wall and slider practice") { FixturePractice() }
@@ -157,6 +152,19 @@ private struct TrainerHome: View {
                     savedSession = Data()
                 }
             }
+        }
+    }
+}
+
+struct PersonalDebriefLink: View {
+    let reps: [RepSummary]
+
+    var body: some View {
+        if reps.count >= 2 {
+            NavigationLink { SessionDebrief(reps: reps) } label: {
+                Label("Debrief \(reps.count) guided reps", systemImage: "list.bullet.clipboard")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }.buttonStyle(.bordered)
         }
     }
 }
