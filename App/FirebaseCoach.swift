@@ -245,6 +245,8 @@ struct SessionDebrief: View {
     @State private var pending: CoachReach?
     @State private var coaching: CheckedCoaching?
     @State private var captureStatus: String?
+    @State private var evaluationReady = false
+    private let evidenceDirectory = URL.documentsDirectory.appendingPathComponent("CoachingEvidence")
 
     private var displayed: CheckedCoaching? { coaching ?? session.evidence?.builtIn() }
 
@@ -276,7 +278,7 @@ struct SessionDebrief: View {
                             }
                         }
                     }
-                    if let focus = displayed.drills.first {
+                    if session.caseID == nil, let focus = displayed.drills.first {
                         NavigationLink("Practice this next") { GuidedPractice(focus: focus) }
                             .buttonStyle(.borderedProminent).tint(trainerActionFill)
                     }
@@ -284,7 +286,8 @@ struct SessionDebrief: View {
                 if FirebaseCoach.isConfigured {
                     if pending != nil { ProgressView("Reading the session") }
                     CoachButtons(onDevice: "Debrief on this iPhone", cloud: "Debrief with Gemini", busy: pending != nil,
-                                 askOnDevice: { pending = .onDeviceOnly }, askCloud: { askingCloud = true })
+                                 askOnDevice: { if reserve(.onDeviceOnly) { pending = .onDeviceOnly } },
+                                 askCloud: { if reserve(.cloudThenOnDevice) { askingCloud = true } })
                 } else {
                     coachSetupMessage
                 }
@@ -301,6 +304,10 @@ struct SessionDebrief: View {
         .tint(trainerTint)
         .task(id: pending) {
             guard let pending else { return }
+            if session.caseID != nil {
+                guard evaluationReady else { return }
+                evaluationReady = false
+            }
             let result = await FirebaseCoach.debrief(for: session, reach: pending)
             guard !Task.isCancelled else { return }
             apply(result)
@@ -315,11 +322,28 @@ struct SessionDebrief: View {
         }
     }
 
+    private func reserve(_ request: CoachReach) -> Bool {
+        guard let caseID = session.caseID else { return true }
+        guard let fixture = CoachingFixture(rawValue: caseID) else { return false }
+        do {
+            guard try CoachingEvaluation.reserve(fixture, request: request, in: evidenceDirectory) else {
+                captureStatus = "Evaluation slot already used."
+                return false
+            }
+            captureStatus = nil
+            evaluationReady = true
+            return true
+        } catch {
+            captureStatus = "Could not reserve this evaluation slot."
+            return false
+        }
+    }
+
     private func apply(_ result: (display: CheckedCoaching, capture: CoachingCapture?)?) {
         coaching = result?.display
         guard let capture = result?.capture else { return }
         do {
-            try capture.save(in: URL.documentsDirectory.appending(path: "CoachingEvidence", directoryHint: .isDirectory))
+            try capture.save(in: evidenceDirectory)
             captureStatus = "Evaluation record saved."
         } catch {
             captureStatus = "Could not save this evaluation record."
