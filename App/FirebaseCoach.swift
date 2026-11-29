@@ -296,7 +296,12 @@ struct NextRep: View {
 
 /// A read of the saved guided reps, oldest first.
 struct SessionDebrief: View {
-    let reps: [RepSummary]
+    // A completed drill can update personal history beneath this navigation destination.
+    @State private var reps: [RepSummary]
+
+    init(reps: [RepSummary]) {
+        _reps = State(initialValue: reps)
+    }
     @State private var askingCloud = false
     @State private var pending: CoachReach?
     @State private var coaching: SessionCoaching?
@@ -308,7 +313,7 @@ struct SessionDebrief: View {
                 Text("\(reps.count) guided reps").font(.title2.bold())
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(reps.enumerated()), id: \.element.id) { index, rep in
-                        LabeledContent("Rep \(index + 1) · \(rep.focus.title)", value: "\(Int(rep.recoverySeconds.rounded())) s to recover")
+                        LabeledContent("Rep \(index + 1) · \(rep.focus.title)", value: "\(Int(rep.recoverySeconds.rounded())) s between marks")
                     }
                 }
                 CoachCard {
@@ -329,9 +334,14 @@ struct SessionDebrief: View {
                             }
                         }
                     } else if let focus = RepSummary.sessionFocus(reps) {
-                        Text("\(focus.title) came up most.").font(.subheadline.weight(.semibold))
-                        Text(focus.drill)
+                        Text(focus == .angle ? "Optional repeat for consistency" : "\(focus.title) came up most.")
+                            .font(.subheadline.weight(.semibold))
+                        Text((focus == .angle ? RepSummary.Focus.recovery : focus).drill)
                     }
+                }
+                if let focus = coaching?.drills.first ?? RepSummary.sessionFocus(reps) {
+                    NavigationLink("Practice this next") { GuidedPractice(focus: focus) }
+                        .buttonStyle(.borderedProminent).tint(trainerActionFill)
                 }
                 if FirebaseCoach.isConfigured {
                     if pending != nil {

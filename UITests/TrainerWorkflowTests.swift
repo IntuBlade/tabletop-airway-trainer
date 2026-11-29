@@ -37,6 +37,48 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertTrue(app.buttons["More practice"].exists)
     }
 
+    func testPersonalDebriefStartsTheAssignedRepAndComparesTheLatestCompletedPractice() {
+        let app = XCUIApplication()
+        launchWithEmptyHistory(app)
+        walkGuidedRep(in: app, firstRange: "55–75%")
+        app.buttons["Try another rep"].tap()
+        walkGuidedRep(in: app, firstRange: "80–100%", started: true)
+
+        let open = app.buttons["Debrief 2 guided reps"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        open.tap()
+        let practice = app.buttons["Practice this next"]
+        XCTAssertTrue(practice.waitForExistence(timeout: 5))
+        practice.tap()
+        let focus = app.navigationBars["POGO estimate practice"]
+        XCTAssertTrue(focus.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["2 guided reps"].waitForExistence(timeout: 5))
+
+        practice.tap()
+        XCTAssertTrue(focus.waitForExistence(timeout: 5))
+        walkGuidedRep(in: app, started: true)
+        XCTAssertTrue(app.staticTexts["Previous personal rep"].exists)
+        let rows = app.descendants(matching: .any)
+        let current = rows["This rep, first view estimate against reference"].firstMatch
+        let previous = rows["Previous personal rep, first view estimate against reference"].firstMatch
+        XCTAssertEqual(current.value as? String, "Same band")
+        XCTAssertEqual(previous.value as? String, "2 bands above")
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "review-marked-image").count, 2)
+        XCTAssertTrue(app.buttons["Debrief 3 guided reps"].exists)
+
+        let review = XCTAttachment(screenshot: app.screenshot())
+        review.name = "Focused rep review"
+        review.lifetime = .keepAlways
+        add(review)
+        for _ in 0..<5 where !previous.isHittable { app.swipeUp() }
+        XCTAssertTrue(previous.isHittable)
+        let comparison = XCTAttachment(screenshot: app.screenshot())
+        comparison.name = "Previous personal rep comparison"
+        comparison.lifetime = .keepAlways
+        add(comparison)
+    }
+
     func testRecordedRepKeepsAnswersHiddenAndCanRepeat() {
         let app = XCUIApplication()
         app.launch()
