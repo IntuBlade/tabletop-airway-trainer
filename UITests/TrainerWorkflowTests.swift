@@ -58,6 +58,7 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertTrue(route.waitForExistence(timeout: 5))
         add(XCTAttachment(string: route.label))
         print("HYBRID ROUTE: \(route.label)")
+        assertRepCoachParts(in: app)
     }
 
     /// A paced walkthrough for screen recording: the guided rep, then the coach
@@ -124,49 +125,71 @@ final class TrainerWorkflowTests: XCTestCase {
         pause(10)
     }
 
-    /// The coach on the device, paced for screen capture.
-    func testPacedDeviceCoachForRecording() throws {
+    /// A rep asks the on-device model first, and the review shows the coach's
+    /// three parts. Set DEMO_PACE to pace it for screen capture.
+    func testRepCoachAnswersOnThePhone() throws {
         let app = XCUIApplication()
-        try openCoachForRecording(in: app)
+        try openRepCoach(in: app)
         app.buttons["Coach on this iPhone"].tap()
         let answered = app.staticTexts["On-device coaching"]
         XCTAssertTrue(answered.waitForExistence(timeout: 30))
         print("PACED ON-DEVICE: \(answered.label)")
-        Thread.sleep(forTimeInterval: 8)
+        assertRepCoachParts(in: app)
+        if paced { Thread.sleep(forTimeInterval: 8) }
     }
 
-    /// The cloud route, paced for screen capture. The app launches with its
-    /// on-device model switched off, as on an iPhone without one, so the
-    /// learner's per-rep yes sends the request to Gemini through Firebase.
-    func testPacedCloudFallbackForRecording() throws {
+    /// The app launches with its on-device model switched off, as on an iPhone
+    /// without one. Nothing goes to Gemini until the learner says yes for this
+    /// rep, and the drill stays on the review meanwhile. Set DEMO_PACE to pace
+    /// it for screen capture.
+    func testRepCoachAsksGeminiOnlyAfterAYes() throws {
         let app = XCUIApplication()
         app.launchEnvironment["TRAINER_ON_DEVICE_MODEL_OFF"] = "1"
-        try openCoachForRecording(in: app)
+        try openRepCoach(in: app)
         app.buttons["Coach on this iPhone"].tap()
         let unavailable = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Coaching unavailable'")).firstMatch
         XCTAssertTrue(unavailable.waitForExistence(timeout: 10))
-        Thread.sleep(forTimeInterval: 5)
+        XCTAssertFalse(app.staticTexts["Cloud coaching"].exists)
+        XCTAssertTrue(app.staticTexts["Next rep"].exists)
+        if paced { Thread.sleep(forTimeInterval: 5) }
         app.buttons["Allow cloud fallback"].tap()
-        Thread.sleep(forTimeInterval: 4)
+        if paced { Thread.sleep(forTimeInterval: 4) }
         app.buttons["Allow for this rep"].tap()
         let cloud = app.staticTexts["Cloud coaching"]
         XCTAssertTrue(cloud.waitForExistence(timeout: 45))
         print("PACED CLOUD: \(cloud.label)")
-        Thread.sleep(forTimeInterval: 8)
+        assertRepCoachParts(in: app)
+        if paced { Thread.sleep(forTimeInterval: 8) }
     }
 
-    /// Walks a rep to its review and scrolls to the coach, then waits so the
-    /// capture has a still screen before the first tap.
-    private func openCoachForRecording(in app: XCUIApplication) throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["DEMO_PACE"] != nil, "Set DEMO_PACE to record the walkthrough.")
+    private var paced: Bool { ProcessInfo.processInfo.environment["DEMO_PACE"] != nil }
+
+    /// Walks a rep to its review and scrolls to the coach. A paced run then
+    /// waits so the capture has a still screen before the first tap.
+    private func openRepCoach(in app: XCUIApplication) throws {
         app.launch()
         // A first estimate one band above the reference gives the coach something to read.
         walkGuidedRep(in: app, firstRange: "55–75%")
         try XCTSkipUnless(app.buttons["Coach on this iPhone"].waitForExistence(timeout: 3), "This build has no Firebase project configured.")
         app.swipeUp()
-        Thread.sleep(forTimeInterval: 1)
+        if paced { Thread.sleep(forTimeInterval: 1) }
         app.swipeUp()
-        Thread.sleep(forTimeInterval: 4)
+        if paced { Thread.sleep(forTimeInterval: 4) }
+    }
+
+    /// The coach's three parts on a rep review: two that a model wrote, each
+    /// under its heading, and the drill plain code picked.
+    private func assertRepCoachParts(in app: XCUIApplication) {
+        for part in ["coach-went-well", "coach-to-work-on"] {
+            let text = app.staticTexts[part]
+            XCTAssertTrue(text.exists, part)
+            print("COACH \(part): \(text.label)")
+        }
+        for heading in ["What went well", "What to work on", "Next rep"] {
+            XCTAssertTrue(app.staticTexts[heading].exists, heading)
+        }
+        XCTAssertTrue(app.staticTexts["coach-drill"].exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Written by a model'")).firstMatch.exists)
     }
 
     /// Two reps, then the session debrief. Gemini reads the session first.
@@ -174,6 +197,7 @@ final class TrainerWorkflowTests: XCTestCase {
         let app = XCUIApplication()
         let route = try debrief(in: app, with: "Debrief with Gemini")
         print("SESSION DEBRIEF: \(route)")
+        XCTAssertEqual(route, "Cloud coaching")
     }
 
     /// The debrief asks a Gemini model that does not exist, so the hybrid
@@ -187,7 +211,6 @@ final class TrainerWorkflowTests: XCTestCase {
     }
 
     private func debrief(in app: XCUIApplication, with button: String) throws -> String {
-        let paced = ProcessInfo.processInfo.environment["DEMO_PACE"] != nil
         app.launch()
         walkGuidedRep(in: app, firstRange: "55–75%")
         try XCTSkipUnless(app.buttons["Coach on this iPhone"].waitForExistence(timeout: 3), "This build has no Firebase project configured.")
@@ -205,6 +228,19 @@ final class TrainerWorkflowTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Send'")).firstMatch.tap()
         let route = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["On-device coaching", "Cloud coaching"])).firstMatch
         XCTAssertTrue(route.waitForExistence(timeout: 60))
+        // The same two parts a rep gets, then our drills in the order the model chose.
+        for part in ["coach-went-well", "coach-to-work-on"] {
+            let text = app.staticTexts[part]
+            XCTAssertTrue(text.exists, part)
+            print("SESSION \(part): \(text.label)")
+        }
+        for heading in ["What went well", "What to work on", "Next session"] {
+            XCTAssertTrue(app.staticTexts[heading].exists, heading)
+        }
+        let drills = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'debrief-drill-'"))
+        XCTAssertGreaterThan(drills.count, 0)
+        print("SESSION ORDER: \(drills.allElementsBoundByIndex.map(\.label).joined(separator: ", "))")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'The drills are ours.'")).firstMatch.exists)
         if paced { Thread.sleep(forTimeInterval: 10) }
         return route.label
     }

@@ -16,14 +16,15 @@ enum CoachRoute: String {
 }
 
 struct RepCoaching {
-    let observation: String
-    let question: String
+    let reading: CoachReading
     let route: CoachRoute
 }
 
+/// A model's read of a session. The reading is nil when its text was unfit to
+/// show. The drills are ours, in the order the model chose, and never empty.
 struct SessionCoaching {
-    let pattern: String
-    let priorities: [RepSummary.Focus]
+    let reading: CoachReading?
+    let drills: [RepSummary.Focus]
     let route: CoachRoute
 }
 
@@ -38,16 +39,18 @@ enum CoachReach {
 #if canImport(FirebaseAILogic) && canImport(FirebaseAppCheck)
 @Generable
 struct RepNote {
-    @Guide(description: "One sentence saying what this rep showed. Name each tag or estimate that did not match, and by how much.")
-    var observation: String
-    @Guide(description: "One short question for the learner to answer for themselves on the next rep.")
-    var question: String
+    @Guide(description: "One sentence on what went well in this rep. Name what matched the reference: the tags, the estimates or the recovery.")
+    var wentWell: String
+    @Guide(description: "One sentence on what to work on. Name each tag or estimate that did not match the reference, and by how much. If nothing was missed, say so, then give the recovery time and whether the recovery brought back less, the same amount or more of the opening.")
+    var toWorkOn: String
 }
 
 @Generable
 struct SessionNote {
-    @Guide(description: "Two sentences on the pattern across these reps: what stayed consistent, and what kept missing.")
-    var pattern: String
+    @Guide(description: "One sentence on what went well across these reps: what stayed consistent.")
+    var wentWell: String
+    @Guide(description: "One sentence on what to work on: what kept missing across these reps.")
+    var toWorkOn: String
     @Guide(description: "The skills to practise next session, most important first. Each is one of: landmarks, estimate, recovery, angle.", .count(3))
     var priorities: [String]
 }
@@ -66,11 +69,11 @@ struct SessionNote {
     static func note(for rep: RepSummary, reach: CoachReach) async -> RepCoaching? {
         #if canImport(FirebaseAILogic) && canImport(FirebaseAppCheck)
         guard let (answer, route) = await ask(rep.facts, reach: reach, for: RepNote.self) else { return nil }
-        guard let observation = usable(answer.observation), let question = usable(answer.question) else {
-            log.error("Rep note rejected: \(answer.observation.count) and \(answer.question.count) characters")
-            return nil
+        let reading = CoachReading(wentWell: answer.wentWell, toWorkOn: answer.toWorkOn)
+        if reading?.wentWell == nil || reading?.toWorkOn == nil {
+            log.error("Rep text dropped: \(answer.wentWell.count) and \(answer.toWorkOn.count) characters")
         }
-        return RepCoaching(observation: observation, question: question, route: route)
+        return reading.map { RepCoaching(reading: $0, route: route) }
         #else
         return nil
         #endif
@@ -80,16 +83,17 @@ struct SessionNote {
     static func debrief(for reps: [RepSummary], reach: CoachReach) async -> SessionCoaching? {
         #if canImport(FirebaseAILogic) && canImport(FirebaseAppCheck)
         guard let (answer, route) = await ask(RepSummary.sessionFacts(reps), reach: reach, for: SessionNote.self) else { return nil }
-        // The model orders our drills. A word that names none of them is dropped.
-        var priorities = [RepSummary.Focus]()
-        for word in answer.priorities {
-            if let focus = RepSummary.Focus(rawValue: word.lowercased()), !priorities.contains(focus) { priorities.append(focus) }
+        let reading = CoachReading(wentWell: answer.wentWell, toWorkOn: answer.toWorkOn)
+        if reading?.wentWell == nil || reading?.toWorkOn == nil {
+            log.error("Session text dropped: \(answer.wentWell.count) and \(answer.toWorkOn.count) characters")
         }
-        guard let pattern = usable(answer.pattern), !priorities.isEmpty else {
-            log.error("Session note rejected: \(answer.pattern.count) characters, priorities \(answer.priorities, privacy: .public)")
+        // The model orders our drills. An order that names none of them is no answer.
+        let drills = RepSummary.drills(inOrder: answer.priorities)
+        guard !drills.isEmpty else {
+            log.error("Session order contained no recognized drills")
             return nil
         }
-        return SessionCoaching(pattern: pattern, priorities: priorities, route: route)
+        return SessionCoaching(reading: reading, drills: drills, route: route)
         #else
         return nil
         #endif
@@ -100,9 +104,12 @@ struct SessionNote {
         var cloudModel = "gemini-3.1-flash-lite"
         var instructions = """
         You coach a learner who is practising video laryngoscopy on a simulated airway. There is no patient. \
-        Use only the facts you are given. Speak to the learner as you. Start from what did not match the reference. \
-        If everything matched, say so, then point to the recovery time or the amount of opening recovered. \
-        Give no clinical advice, and do not mention patients, drugs or equipment.
+        Use only the facts you are given. Speak to the learner as you. Say what went well, then what to work on. \
+        What to work on starts from what did not match the reference. \
+        If nothing was missed, say so, then give the recovery time and whether the recovery brought back less, the same amount or more of the opening. \
+        Never describe a miss that the facts do not state, and never give a number that is not in the facts. \
+        Describe what happened. Do not tell the learner how to do it. \
+        Give no technique or clinical advice, and do not mention patients, drugs or equipment.
         """
     }
 
@@ -127,7 +134,7 @@ struct SessionNote {
     /// One structured answer from the models this reach allows, and the model that gave it.
     private static func ask<Answer: Generable>(_ facts: String, reach: CoachReach, for type: Answer.Type) async -> (Answer, CoachRoute)? {
         guard !Task.isCancelled, let firebase, let ai else { return nil }
-        let settings = await settings(from: firebase)
+        let settings = await settings(from: firebase, refresh: reach.cloudAllowed)
         let system = FirebaseAI.SystemLanguageModel.default
         let cloud = ai.geminiModel(name: settings.cloudModel)
         let model: any LanguageModelProvider
@@ -159,21 +166,40 @@ struct SessionNote {
 
     /// Remote Config can change the cloud model and the coach's instructions
     /// without a new build. The values in Settings apply until a fetch succeeds.
-    private static func settings(from firebase: FirebaseApp) async -> Settings {
+    /// The log names where each value came from, and never the instructions.
+    private static func settings(from firebase: FirebaseApp, refresh: Bool) async -> Settings {
         var settings = Settings()
+        var modelSource = "the built-in default"
+        var instructionsSource = "the built-in default"
         let remote = RemoteConfig.remoteConfig(app: firebase)
-        _ = try? await remote.fetchAndActivate()
-        if let model = remote["coach_cloud_model"].stringValue.nonEmpty { settings.cloudModel = model }
-        if let instructions = remote["coach_instructions"].stringValue.nonEmpty { settings.instructions = instructions }
+        if refresh {
+            let config = RemoteConfigSettings()
+            config.fetchTimeout = 3
+            #if DEBUG
+            config.minimumFetchInterval = 0
+            #endif
+            remote.configSettings = config
+            do {
+                _ = try await remote.fetchAndActivate()
+            } catch {
+                log.error("Remote Config fetch failed: \(String(describing: error), privacy: .public)")
+            }
+        }
+        if let model = remote["coach_cloud_model"].stringValue.nonEmpty {
+            settings.cloudModel = model
+            modelSource = "Remote Config"
+        }
+        if let instructions = remote["coach_instructions"].stringValue.nonEmpty {
+            settings.instructions = instructions
+            instructionsSource = "Remote Config"
+        }
         // A debug build can name a model that does not exist, to exercise the fallback to the iPhone.
-        if let model = debugValue("TRAINER_CLOUD_MODEL") { settings.cloudModel = model }
+        if let model = debugValue("TRAINER_CLOUD_MODEL") {
+            settings.cloudModel = model
+            modelSource = "a debug launch variable"
+        }
+        log.info("Cloud model name from \(modelSource, privacy: .public). Instructions from \(instructionsSource, privacy: .public).")
         return settings
-    }
-
-    /// Model text short enough to show. A long or empty reply is dropped.
-    private static func usable(_ text: String) -> String? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return (12...360).contains(trimmed.count) ? trimmed : nil
     }
 
     private static let firebase: FirebaseApp? = {
@@ -205,8 +231,9 @@ private extension String {
     var nonEmpty: String? { isEmpty ? nil : self }
 }
 
-/// What to practise next. The drill is ours and is always shown. A model, when
-/// the learner asks one, adds what it read in this rep and a question to carry into the next.
+/// The coach's three parts for one rep. "Next rep" is the drill plain code
+/// picked, and it is always shown. A model, when the learner asks one, adds
+/// what went well and what to work on above it.
 struct NextRep: View {
     let summary: RepSummary
     @State private var askingCloud = false
@@ -216,17 +243,18 @@ struct NextRep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Next rep").font(.headline)
             CoachCard {
                 if let coaching {
                     ModelAnswer(route: coaching.route) {
-                        Text(coaching.observation)
-                        Text(coaching.question).fontWeight(.semibold)
+                        CoachParts(reading: coaching.reading)
                     }
                     Divider()
                 }
-                Text(summary.focus.title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                Text(summary.focus.drill)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Next rep").font(.headline)
+                    Text(summary.focus.title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(summary.focus.drill).accessibilityIdentifier("coach-drill")
+                }
             }
             if FirebaseCoach.isConfigured {
                 if pending != nil {
@@ -274,12 +302,14 @@ struct SessionDebrief: View {
                 }
                 CoachCard {
                     if let coaching {
-                        ModelAnswer(route: coaching.route, credit: "A model wrote the summary and chose the order. The drills are ours.") {
-                            Text(coaching.pattern)
-                            ForEach(Array(coaching.priorities.enumerated()), id: \.offset) { index, focus in
+                        let wrote = coaching.reading == nil ? "A model chose the order." : "A model wrote the summary and chose the order."
+                        ModelAnswer(route: coaching.route, credit: "\(wrote) The drills are ours.") {
+                            if let reading = coaching.reading { CoachParts(reading: reading) }
+                            Text("Next session").font(.headline)
+                            ForEach(Array(coaching.drills.enumerated()), id: \.offset) { index, focus in
                                 Label {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(focus.title).fontWeight(.semibold)
+                                        Text(focus.title).fontWeight(.semibold).accessibilityIdentifier("debrief-drill-\(index + 1)")
                                         Text(focus.drill)
                                     }
                                 } icon: {
@@ -332,6 +362,23 @@ private struct CoachCard<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 14))
+    }
+}
+
+/// The two parts a model writes, each under its heading. A dropped part is left out.
+private struct CoachParts: View {
+    let reading: CoachReading
+
+    var body: some View {
+        if let wentWell = reading.wentWell { part("What went well", wentWell, identifier: "coach-went-well") }
+        if let toWorkOn = reading.toWorkOn { part("What to work on", toWorkOn, identifier: "coach-to-work-on") }
+    }
+
+    private func part(_ heading: String, _ text: String, identifier: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(heading).font(.headline)
+            Text(text).accessibilityIdentifier(identifier)
+        }
     }
 }
 

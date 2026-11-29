@@ -330,7 +330,9 @@ final class GuidedRepTests: XCTestCase {
         let matched = try XCTUnwrap(rep.summary)
         XCTAssertEqual(matched.focus, .recovery)
         XCTAssertTrue(matched.facts.contains("showed less of the opening"))
-        XCTAssertTrue(matched.facts.contains("Every tag and estimate matched the reference."))
+        // A rep with nothing missed says so, and says what the recovery did, so a model has no gap to fill.
+        XCTAssertTrue(matched.facts.hasSuffix("Every tag and estimate matched the reference, so nothing was missed. "
+            + "The recovery took 2 seconds and brought back less of the opening than the first view."))
 
         rep.answers[0].estimate = .partial
         let low = try XCTUnwrap(rep.summary)
@@ -360,6 +362,31 @@ final class GuidedRepTests: XCTestCase {
         XCTAssertEqual(kept.count, SessionRecord.limit)
         XCTAssertEqual(kept.last, summary)
         XCTAssertEqual(SessionRecord.reps(in: Data("not a session".utf8)), [])
+    }
+
+    func testCoachReadingDropsEmptyAndOverlongText() {
+        let wentWell = "Both landmark tags matched the reference on each view."
+        let toWorkOn = "Your first POGO range was one band above the reference."
+        let both = CoachReading(wentWell: "  \(wentWell)\n", toWorkOn: toWorkOn)
+        XCTAssertEqual(both?.wentWell, wentWell)
+        XCTAssertEqual(both?.toWorkOn, toWorkOn)
+
+        let empty = CoachReading(wentWell: " \n", toWorkOn: toWorkOn)
+        XCTAssertNil(empty?.wentWell)
+        XCTAssertEqual(empty?.toWorkOn, toWorkOn)
+
+        let overlong = String(repeating: "You recovered the view. ", count: 20)
+        let long = CoachReading(wentWell: wentWell, toWorkOn: overlong)
+        XCTAssertEqual(long?.wentWell, wentWell)
+        XCTAssertNil(long?.toWorkOn)
+
+        XCTAssertNil(CoachReading(wentWell: "", toWorkOn: overlong))
+    }
+
+    func testSessionDrillsFollowTheOrderAModelNames() {
+        let named = ["Recovery", " estimate ", "insertion technique", "recovery", "landmarks"]
+        XCTAssertEqual(RepSummary.drills(inOrder: named), [.recovery, .estimate, .landmarks])
+        XCTAssertEqual(RepSummary.drills(inOrder: ["insertion technique"]), [])
     }
 
     private func start(at t: Double = 0) {

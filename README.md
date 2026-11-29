@@ -18,8 +18,8 @@ A learner can lose the view many times on a phone before the first time it happe
 - **Answers before feedback.** On each marked view the learner tags the epiglottis and the opening and estimates how much of the opening was visible (POGO). Nothing is graded until both views are answered.
 - **A review.** The reference outlines and ranges appear next to the learner's own.
 - **A drill we wrote.** The review always shows one of four reviewed drills, chosen from the rep's results by plain code.
-- **A coach for the rep.** A model reads the rep and writes one observation and one question to carry into the next rep.
-- **A debrief for the session.** A model reads up to ten saved reps, writes the pattern across them, and puts our drills in order.
+- **A coach for the rep.** A model reads the rep summary and writes what went well and what to work on. "Next rep" is the drill.
+- **A debrief for the session.** A model reads up to ten saved reps, writes what went well and what to work on across them, and puts our drills in order.
 
 ## How it uses Firebase AI Logic
 
@@ -41,7 +41,7 @@ flowchart LR
 - **Structured output.** Each answer is a `@Generable` type (`RepNote`, `SessionNote`), so both models return the same fields. Text that is empty or too long is dropped, and the drill we wrote stays on screen.
 - **The route is shown.** Every answer is labelled "On-device coaching" or "Cloud coaching", from the model version in the response.
 - **App Check** is enforced on the cloud call.
-- **Remote Config** can change the Gemini model (`coach_cloud_model`) and the coach's instructions (`coach_instructions`) without a new build. The defaults in the app apply until a fetch succeeds.
+- **Remote Config** can change the Gemini model (`coach_cloud_model`) and the coach's instructions (`coach_instructions`) without a new build. The defaults in the app apply until a fetch succeeds. A debug build fetches on every request, and the coach's log says whether each value came from Remote Config or from the defaults.
 
 ### What a model is sent
 
@@ -69,8 +69,8 @@ Finish a guided rep and use **Coach on this iPhone** or **Allow cloud fallback**
 
 ## Tests
 
-- `swift test` runs 30 checks of the rep's rules, the summary a model is sent and the saved session.
-- The scheme's UI tests walk a rep in the simulator. With a Firebase project they also ask the coach, run a debrief, and run a debrief against a Gemini model that does not exist, which has to come back from the on-device model.
+- `swift test` checks the rep's rules, the summary a model is sent, what is kept of a model's reply, and the saved session.
+- The scheme's UI tests walk a rep in the simulator. With a Firebase project they also ask the coach on the phone, ask it through Gemini with the on-device model switched off, run a debrief, and run a debrief against a Gemini model that does not exist, which has to come back from the on-device model.
 
 ## What is not done
 
