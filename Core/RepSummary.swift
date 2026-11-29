@@ -152,7 +152,7 @@ struct RepSummary: Codable, Equatable, Identifiable {
         [first.epiglottis, first.opening, recovered.epiglottis, recovered.opening]
     }
 
-    private var scoredLandmarkFindings: [Finding] { landmarkFindings.filter { $0 != .withheld } }
+    var scoredLandmarkFindings: [Finding] { landmarkFindings.filter { $0 != .withheld } }
 
     /// Totals followed by the individual reps, oldest first, for a session debrief.
     static func sessionFacts(_ reps: [RepSummary]) -> String {

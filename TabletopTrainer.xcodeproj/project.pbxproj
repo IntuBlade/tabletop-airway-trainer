@@ -14,10 +14,12 @@
 		2EE3ACB25D7394762F032AB6 /* RepSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AAD8B946200EEE3924A9479 /* RepSummary.swift */; };
 		34CE3B5CB563FA62C9E96672 /* TrainerWorkflowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0C5F19C763A97001E4319C /* TrainerWorkflowTests.swift */; };
 		49FBA4CA08048E4004344AC0 /* BladeMotionPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348B98D1A0B75FED43AD4BDD /* BladeMotionPreview.swift */; };
+		5631EDE21FEC71BE02F133EA /* ExampleSessions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 934A926B99184269068AADD8 /* ExampleSessions.swift */; };
 		57476F879E23BFBCADB095AA /* AirwayFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7447A6EBF111E1B1C2535AFE /* AirwayFrame.swift */; };
 		58B6A7AAD73A9F57B1DBF7CE /* FixturePractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FDB475D0D1C9035A51D922 /* FixturePractice.swift */; };
 		74855CC8A9B0514F8AE10636 /* references.json in Resources */ = {isa = PBXBuildFile; fileRef = 32A6AF216D0FE6C654F89016 /* references.json */; };
 		74E2A9F434CA9C7576F4E1D2 /* GuidedAirway in Resources */ = {isa = PBXBuildFile; fileRef = 3F665799F21EA463358CDD1D /* GuidedAirway */; };
+		915AD6DC7F16372F0217D43D /* ExampleSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAB382B1656E86794599EBB /* ExampleSessionTests.swift */; };
 		92D0824625F61797949F819C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5AA5C96BC812519E74722079 /* Assets.xcassets */; };
 		94C5A8044A9B6B062BD03D40 /* LiveBlade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56BA95A2AD153C116DD885A5 /* LiveBlade.swift */; };
 		A97C2C79381603AF94BFCBEB /* MarkerStation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B5776B2AECA9132DADBC48 /* MarkerStation.swift */; };
@@ -60,11 +62,13 @@
 		53D2936DB4623A89D244214F /* GuidedPractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GuidedPractice.swift; sourceTree = "<group>"; };
 		56BA95A2AD153C116DD885A5 /* LiveBlade.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveBlade.swift; sourceTree = "<group>"; };
 		5AA5C96BC812519E74722079 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5FAB382B1656E86794599EBB /* ExampleSessionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExampleSessionTests.swift; sourceTree = "<group>"; };
 		63F16606D9BA3B022BFD7CFE /* RecordedPractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecordedPractice.swift; sourceTree = "<group>"; };
 		72FDB475D0D1C9035A51D922 /* FixturePractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FixturePractice.swift; sourceTree = "<group>"; };
 		7447A6EBF111E1B1C2535AFE /* AirwayFrame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AirwayFrame.swift; sourceTree = "<group>"; };
 		75D4AE918541617D000D7DF9 /* CoachingEvidence.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoachingEvidence.swift; sourceTree = "<group>"; };
 		7D358AFB11D75A26A65314F9 /* TrainerWorkflowTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrainerWorkflowTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		934A926B99184269068AADD8 /* ExampleSessions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExampleSessions.swift; sourceTree = "<group>"; };
 		96B5776B2AECA9132DADBC48 /* MarkerStation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkerStation.swift; sourceTree = "<group>"; };
 		A22324747A04CCADF8152D57 /* BladeRegistration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeRegistration.swift; sourceTree = "<group>"; };
 		AF1D002AF8DB5910CD404C72 /* CoachingCapture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoachingCapture.swift; sourceTree = "<group>"; };
@@ -113,6 +117,7 @@
 				2365352874F0C7E292F29F0B /* TablePlacement.swift */,
 				FB84BCB88E4FEDBB3BFBEB7A /* TrainerApp.swift */,
 				5AA5C96BC812519E74722079 /* Assets.xcassets */,
+				934A926B99184269068AADD8 /* ExampleSessions.swift */,
 			);
 			name = App;
 			path = App;
@@ -122,6 +127,7 @@
 			isa = PBXGroup;
 			children = (
 				DB0C5F19C763A97001E4319C /* TrainerWorkflowTests.swift */,
+				5FAB382B1656E86794599EBB /* ExampleSessionTests.swift */,
 			);
 			name = UITests;
 			path = UITests;
@@ -318,6 +324,7 @@
 				25EA7BE59EBF286BDF35D2B5 /* CoachingFixture.swift in Sources */,
 				BD71C993D0FF2997CA21157C /* CoachingCapture.swift in Sources */,
 				D578EFC19683C08FE173184A /* CoachingEvidence.swift in Sources */,
+				5631EDE21FEC71BE02F133EA /* ExampleSessions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -326,6 +333,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				34CE3B5CB563FA62C9E96672 /* TrainerWorkflowTests.swift in Sources */,
+				915AD6DC7F16372F0217D43D /* ExampleSessionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
