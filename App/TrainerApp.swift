@@ -56,6 +56,12 @@ private struct TrainerHome: View {
 
     private var session: [RepSummary] { SessionRecord.reps(in: savedSession) }
 
+    private func saveRecordedRep(_ rep: CompletedRep) {
+        if let data = try? JSONEncoder().encode(Array(([rep] + history).prefix(2))) {
+            savedReps = data
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -94,20 +100,19 @@ private struct TrainerHome: View {
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }.buttonStyle(.bordered)
                         #endif
-                        NavigationLink { StationReplayView() } label: {
-                            Label("Play marker replay", systemImage: "play.square.stack")
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                        }.buttonStyle(.bordered)
-                        NavigationLink {
-                            RecordedPractice { rep in
-                                if let data = try? JSONEncoder().encode(Array(([rep] + history).prefix(2))) {
-                                    savedReps = data
-                                }
+                        NavigationLink { MorePractice(saveRecordedRep: saveRecordedRep) } label: {
+                            HStack {
+                                Text("More practice")
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                                    .accessibilityHidden(true)
                             }
-                        } label: {
-                            Label("Try recorded practice", systemImage: "play.rectangle")
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                        }.buttonStyle(.bordered)
+                            .padding(.horizontal, 16)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 14))
+                        }.buttonStyle(.plain)
                     }
 
                     if !history.isEmpty || !session.isEmpty {
@@ -139,5 +144,25 @@ private struct TrainerHome: View {
                 }
             }
         }
+    }
+}
+
+/// The practice modes that came before the guided rep, one row away from the
+/// first screen.
+private struct MorePractice: View {
+    let saveRecordedRep: (CompletedRep) -> Void
+
+    var body: some View {
+        List {
+            NavigationLink { StationReplayView() } label: {
+                Label("Play marker replay", systemImage: "play.square.stack")
+            }
+            NavigationLink { RecordedPractice(save: saveRecordedRep) } label: {
+                Label("Try recorded practice", systemImage: "play.rectangle")
+            }
+        }
+        .navigationTitle("More practice")
+        .navigationBarTitleDisplayMode(.inline)
+        .tint(trainerTint)
     }
 }

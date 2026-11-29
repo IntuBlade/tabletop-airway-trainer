@@ -23,7 +23,7 @@ Dir['UITests/*.swift'].sort.each { |file| checks.add_file_references([group.new_
 
 app.build_configurations.each do |configuration|
   configuration.build_settings.merge!(
-    'ASSETCATALOG_COMPILER_APPICON_NAME' => '', 'ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME' => '',
+    'ASSETCATALOG_COMPILER_APPICON_NAME' => 'AppIcon', 'ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME' => '',
     'GENERATE_INFOPLIST_FILE' => 'YES', 'PRODUCT_BUNDLE_IDENTIFIER' => 'com.intublade.tabletoptrainer',
     'INFOPLIST_KEY_CFBundleDisplayName' => 'Airway Practice',
     'INFOPLIST_KEY_NSCameraUsageDescription' => 'Place the virtual training head on the table.',
