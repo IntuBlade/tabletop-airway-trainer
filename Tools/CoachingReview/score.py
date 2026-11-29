@@ -185,7 +185,13 @@ def display_score(record, facts, rubric):
         # A changed number, band or direction in an otherwise recognized claim is a concrete contradiction.
         def shape(text):
             return re.sub(r"\d+|above|below|same|lower|higher", "~", text)
-        if any(shape(d["finding"]) == shape(valid) for valid in facts.findings):
+        references = re.findall(
+            r"Rep [0-9]+, recovered view: the reference was [^.]+ on the first view and [^.]+ "
+            r"on the recovered view, in (?:a|the) (?:same|lower|higher) reference band\. "
+            r"There were [0-9.]+ s between marks\.", d["finding"])
+        if any(claim not in facts.claims.values() for claim in references):
+            contradictions.append("The displayed first and recovered reference comparison disagrees with the frozen rep.")
+        elif any(shape(d["finding"]) == shape(valid) for valid in facts.findings):
             contradictions.append("A displayed measure, relationship or rep number disagrees with the frozen views.")
         else:
             holds.append("Unrecognized displayed wording requires direct review against the frozen views.")

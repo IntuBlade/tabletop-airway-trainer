@@ -150,3 +150,12 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(row["display"]["first"], "recovery")
         self.assertEqual(row["display"]["acceptable"], "no")
         self.assertTrue(report["holds"])
+
+    def test_learner_visible_loss_of_reference_opening_blocks_the_signed_comparison(self):
+        record = self.example()
+        record["displayed"]["finding"] = (
+            "Rep 4, recovered view: the reference was 30–50% on the first view and 5–25% "
+            "on the recovered view, in a lower reference band. There were 4 s between marks.")
+        report, row = self.run_capture(record)
+        self.assertEqual(row["display"]["facts"], "contradicted")
+        self.assertTrue(report["blockers"])
