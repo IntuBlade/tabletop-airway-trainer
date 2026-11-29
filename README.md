@@ -36,12 +36,14 @@ flowchart LR
 | Task | First model | Fallback | Why |
 |---|---|---|---|
 | Note on one rep | Apple Foundation Models, on the iPhone | Gemini can answer if the iPhone model is unavailable or the request fails, after a yes for that rep. | The input is five sentences. On the phone it is private, free and works with no signal. |
-| Debrief of a session | Gemini | Apple Foundation Models | Reading ten reps and ranking drills is where the larger model is visibly better. The phone still answers offline. |
+| Debrief of a session | Gemini | Apple Foundation Models | With consent, Gemini reviews a sequence of saved reps and ranks the authored drills. A learner can also request an offline debrief. |
 
 - **Structured output.** Each answer is a `@Generable` type (`RepNote`, `SessionNote`), so both models return the same fields. Text that is empty or too long is dropped, and the drill we wrote stays on screen.
 - **The route is shown.** Every answer is labelled "On-device coaching" or "Cloud coaching", from the model version in the response.
 - **App Check** is enforced on the cloud call.
 - **Remote Config** can change the Gemini model (`coach_cloud_model`) and provide additional coaching instructions (`coach_instructions`). App instructions always require the model to describe only the supplied training facts, omit clinical advice and technique instructions, and distinguish a shared POGO range from equal opening size. The app supplies the drills. Local-only coaching uses cached settings or built-in defaults without waiting for a fetch. The app attempts a refresh only on a route the learner has authorized to use the cloud. The coach log identifies the source of each setting.
+
+Signed build 9 gave an on-device session debrief on a physical iPhone in Airplane Mode with Wi-Fi off. After Wi-Fi returned and the learner consented, Gemini reviewed the same two scripted reps. Both identified the high POGO estimate. The offline answer also made an unsupported claim about recovery. This run verified both routes. Comparative coaching accuracy is still open.
 
 ### What a model is sent
 
@@ -75,7 +77,6 @@ Finish a guided rep and use **Coach on this iPhone** or **Allow cloud fallback**
 ## What is not done
 
 - No learner has been tested with it.
-- The on-device coach has been seen in the iOS simulator and not yet on an iPhone.
 - The rep is driven by on-screen Lift and Release buttons. Driving it from a real blade is research work, described in [docs/RESEARCH-BUILD.md](docs/RESEARCH-BUILD.md).
 - The drills and reference ranges are authored for this exercise and need independent review.
 - It does not replace a manikin. There is no tissue feel and no tube.
