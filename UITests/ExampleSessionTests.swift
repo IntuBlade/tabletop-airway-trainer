@@ -5,7 +5,7 @@ extension TrainerWorkflowTests {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXS"]
-        app.launchEnvironment["TRAINER_ON_DEVICE_MODEL_OFF"] = "1"
+        app.launchArguments.append("--no-model-requests")
         launchWithEmptyHistory(app)
 
         let explore = app.buttons["Explore two example sessions"]
@@ -26,6 +26,7 @@ extension TrainerWorkflowTests {
             XCTAssertEqual(rows.count, 4)
             XCTAssertTrue(rows.element(boundBy: 0).label.contains(first))
             XCTAssertTrue(rows.element(boundBy: 3).label.contains(last))
+            keepScreen(app, name)
             rows.element(boundBy: 3).tap()
             XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Recovered view'")).firstMatch.exists)
             try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription])
@@ -39,8 +40,8 @@ extension TrainerWorkflowTests {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-        app.launchEnvironment["TRAINER_ON_DEVICE_MODEL_OFF"] = "1"
-        app.launch()
+        app.launchArguments.append("--no-model-requests")
+        launchWithEmptyHistory(app)
 
         app.buttons["Explore two example sessions"].tap()
         try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription])
@@ -57,7 +58,7 @@ extension TrainerWorkflowTests {
     func testExampleRetriesEstablishThenUseOnlyPersonalPractice() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchEnvironment["TRAINER_ON_DEVICE_MODEL_OFF"] = "1"
+        app.launchArguments.append("--no-model-requests")
         launchWithEmptyHistory(app)
         app.buttons["Explore two example sessions"].tap()
         app.buttons["Landmark misses last"].tap()
