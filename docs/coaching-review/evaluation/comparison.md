@@ -4,6 +4,12 @@ Assistant-selected at Andrew’s direction; no clinician or independent educator
 
 0 of 8 first outcomes supplied for INT-4181-v1.
 
+**Build** · Standalone Release 0.3 (10). The operator observed the first screen on the iPhone with Wi-Fi enabled.
+
+**Local Condition** · At 22:11 Pacific on November 28, Xcode lost contact when Wi-Fi was switched off in Airplane Mode. The local evaluation had not dispatched.
+
+**Cloud Condition** · Awaiting signed consent and result captures.
+
 The signed comparison is incomplete. Each missing or interrupted slot is identified below.
 
 ## Case A · K54

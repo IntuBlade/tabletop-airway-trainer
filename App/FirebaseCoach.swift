@@ -24,17 +24,23 @@ struct EvidenceNote {
 #endif
 
 @MainActor enum FirebaseCoach {
+    // The UI acceptance run exercises consent and missing-model fallback with transport disabled.
+    private static let noModelRequests = TrainerApp.usesWorkflowHistory
+        && ProcessInfo.processInfo.arguments.contains("--no-model-requests")
+
     static var isConfigured: Bool {
         #if canImport(FirebaseAILogic) && canImport(FirebaseAppCheck)
         configURL != nil
         #else
-        false
+        // Expose the same consent controls for the isolated, provider-free simulator test.
+        noModelRequests
         #endif
     }
 
     /// Rep and session requests use the same evidence vocabulary, validation and route reporting.
     static func debrief(for session: CoachingSession, reach: CoachReach) async -> (display: CheckedCoaching, capture: CoachingCapture?)? {
         guard let evidence = session.evidence else { return nil }
+        precondition(!noModelRequests || !reach.cloudAllowed, "A cloud request reached the provider boundary during no-request acceptance.")
         #if canImport(FirebaseAILogic) && canImport(FirebaseAppCheck)
         if let (answer, route, version, raw) = await ask(evidence.prompt, reach: reach, capture: session.caseID != nil, for: EvidenceNote.self) {
             let selection = CoachSelection(citation: answer.citation, priorities: answer.priorities)
@@ -66,34 +72,31 @@ struct EvidenceNote {
     private static let systemVersion = "apple-foundation-models-system-language-model"
     private static let log = Logger(subsystem: "com.intublade.tabletoptrainer", category: "coach")
 
-    /// A simulator on a Mac with Apple Intelligence always has the on-device
-    /// model. A debug build launched with this variable stands in for an iPhone
-    /// without one, so the cloud route can be exercised on its own.
-    private static let onDeviceModelOff = debugValue("TRAINER_ON_DEVICE_MODEL_OFF") != nil
+    /// A workflow launch can stand in for an iPhone without an available local model.
+    private static let onDeviceModelOff = noModelRequests || launchOverride("TRAINER_ON_DEVICE_MODEL_OFF") != nil
 
-    private static func debugValue(_ name: String) -> String? {
-        #if DEBUG
-        ProcessInfo.processInfo.environment[name]
-        #else
-        nil
+    private static func launchOverride(_ name: String) -> String? {
+        #if !DEBUG
+        guard TrainerApp.usesWorkflowHistory else { return nil }
         #endif
+        return ProcessInfo.processInfo.environment[name]
     }
 
     /// One structured answer from the models this reach allows, and the model that gave it.
     private static func ask<Answer: Generable>(_ facts: String, reach: CoachReach, capture: Bool, for type: Answer.Type) async -> (Answer, CoachRoute?, String, String?)? {
+        if reach == .onDeviceOnly && onDeviceModelOff { return nil }
         guard !Task.isCancelled, let firebase, let ai else { return nil }
         let settings = await settings(from: firebase, refresh: reach.cloudAllowed)
         let system = FirebaseAI.SystemLanguageModel.default
         let cloud = ai.geminiModel(name: settings.cloudModel)
         let model: any LanguageModelProvider
-        switch (reach, onDeviceModelOff) {
-        case (.onDeviceOnly, true): return nil
-        case (.onDeviceOnly, false):
+        switch reach {
+        case .onDeviceOnly:
             guard system.isAvailable else { return nil }
             model = system
-        case (_, true): model = cloud
-        case (.onDeviceThenCloud, false): model = .hybridModel(primary: system, secondary: cloud)
-        case (.cloudThenOnDevice, false): model = .hybridModel(primary: cloud, secondary: system)
+        case _ where onDeviceModelOff: model = cloud
+        case .onDeviceThenCloud: model = .hybridModel(primary: system, secondary: cloud)
+        case .cloudThenOnDevice: model = .hybridModel(primary: cloud, secondary: system)
         }
         do {
             let instructions = settings.instructions + "\n\n" + requiredInstructions
@@ -143,10 +146,10 @@ struct EvidenceNote {
             settings.instructions = instructions
             instructionsSource = "Remote Config"
         }
-        // A debug build can name a model that does not exist, to exercise the fallback to the iPhone.
-        if let model = debugValue("TRAINER_CLOUD_MODEL") {
+        // A launch override can select a missing model to exercise the fallback to the iPhone.
+        if let model = launchOverride("TRAINER_CLOUD_MODEL") {
             settings.cloudModel = model
-            modelSource = "a debug launch variable"
+            modelSource = "a launch override"
         }
         log.info("Cloud model name from \(modelSource, privacy: .public). Instructions from \(instructionsSource, privacy: .public).")
         return settings
