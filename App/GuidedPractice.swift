@@ -38,10 +38,11 @@ struct GuidedPractice: View {
     @State private var hint = ""
     private let frames = PublishedAirway.content?.frames ?? []
 
-    private let focus: RepSummary.Focus?
+    let assignment: PracticeAssignment?
+    private var focus: RepSummary.Focus? { assignment?.focus }
 
-    init(focus: RepSummary.Focus? = nil) {
-        self.focus = focus == .angle ? .recovery : focus
+    init(assignment: PracticeAssignment? = nil) {
+        self.assignment = assignment
     }
 
     var body: some View {
@@ -74,7 +75,7 @@ struct GuidedPractice: View {
                 capture
             }
         }
-        .navigationTitle(rep.stage == .review ? "Rep review" : focus.map { "\($0.title) practice" } ?? "Guided airway practice")
+        .navigationTitle(rep.stage == .review ? "Rep review" : assignment?.practiceTitle ?? "Guided airway practice")
         .navigationBarTitleDisplayMode(.inline)
         .tint(trainerTint)
         .onChange(of: phase) { _, state in
@@ -105,8 +106,8 @@ struct GuidedPractice: View {
     private var capture: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let focus {
-                    Text(focus.drill).font(.callout)
+                if let assignment {
+                    Text(assignment.instruction).font(.callout)
                 }
                 Text(prompt).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 #if FIXTURE_TRACKING
@@ -177,23 +178,23 @@ struct GuidedPractice: View {
                     .font(.callout).foregroundStyle(.secondary)
                 AirwayCredit()
                 if let reviewed {
-                    if let focus {
-                        Text("This rep · \(focus.title)").font(.title3.bold())
+                    if let assignment {
+                        Text("This rep · \(assignment.title)").font(.title3.bold())
+                        Text(assignment.instruction).font(.callout)
                     }
                     findings(reviewed.current, showImages: true)
-                    if focus != nil {
-                        Divider()
-                        if let previous = reviewed.previous {
+                    if let previous = reviewed.previous {
+                        if focus != nil {
+                            Divider()
                             Text("Previous personal rep").font(.title3.bold())
                             Text(previous.date.formatted(date: .abbreviated, time: .shortened))
                                 .font(.subheadline).foregroundStyle(.secondary)
                             findings(previous, showImages: false)
-                        } else {
-                            Text("This rep establishes your personal baseline.")
-                                .font(.headline)
                         }
+                    } else {
+                        Text("This rep establishes your personal baseline.").font(.headline)
                     }
-                    NextRep(summary: reviewed.current, drill: reviewed.current.nextDrill(allowsAngle: useBlade))
+                    NextRep(summary: reviewed.current)
                     PersonalDebriefLink(reps: SessionRecord.reps(in: savedSession))
                 }
                 Button("Try another rep", action: reset).buttonStyle(.borderedProminent).tint(trainerActionFill)
@@ -216,9 +217,19 @@ struct GuidedPractice: View {
                 LabeledContent(Landmark.epiglottis.title, value: view.epiglottis.rawValue)
                 LabeledContent(Landmark.opening.title, value: view.opening.rawValue)
             }
-            if focus != .landmarks {
-                if focus != .recovery { LabeledContent("Your POGO range", value: view.estimate.band) }
+            if showImages || focus == .estimate {
+                LabeledContent("Your POGO range", value: view.estimate.band)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Your POGO range")
+                    .accessibilityValue(view.estimate.band)
+                    .accessibilityIdentifier("\(showImages ? "current" : "previous")-estimate-\(index)")
+            }
+            if showImages || focus != .landmarks {
                 LabeledContent("Reference range", value: view.reference.band)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Reference range")
+                    .accessibilityValue(view.reference.band)
+                    .accessibilityIdentifier("\(showImages ? "current" : "previous")-reference-\(index)")
             }
             if focus == .estimate {
                 let markedView = index == 0 ? "first view" : "recovered view"

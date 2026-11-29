@@ -187,7 +187,6 @@ private extension String {
 /// A rep keeps its authored drill even when model coaching is unavailable.
 struct NextRep: View {
     let summary: RepSummary
-    let drill: RepSummary.Focus
     @State private var askingCloud = false
     @State private var pending: CoachReach?
     @State private var coaching: CheckedCoaching?
@@ -197,13 +196,12 @@ struct NextRep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             CoachCard {
-                if let result = coaching ?? session.evidence?.builtIn() {
-                    CheckedFinding(result: result, isRep: true)
+                if let result = coaching ?? session.evidence?.builtIn(), let assignment = result.assignments.first {
+                    CheckedFinding(result: result)
                     Divider()
-                    let focus = result.optionalRepeat ? RepSummary.Focus.recovery : drill
                     Text("Next rep").font(.headline)
-                    Text(result.title(for: focus)).font(.subheadline.weight(.semibold))
-                    Text(result.instruction(for: focus)).accessibilityIdentifier("coach-drill")
+                    Text(assignment.title).font(.subheadline.weight(.semibold))
+                    Text(assignment.instruction).accessibilityIdentifier("coach-drill")
                 }
             }
             if FirebaseCoach.isConfigured {
@@ -248,8 +246,7 @@ struct SessionDebrief: View {
     @State private var pending: CoachReach?
     @State private var coaching: CheckedCoaching?
     @State private var captureStatus: String?
-    @State private var evaluationReady = false
-    private let evidenceDirectory = URL.documentsDirectory.appendingPathComponent("CoachingEvidence")
+    @State private var ruleStatus: String?
 
     private var displayed: CheckedCoaching? { coaching ?? session.evidence?.builtIn() }
 
@@ -258,6 +255,16 @@ struct SessionDebrief: View {
             VStack(alignment: .leading, spacing: 18) {
                 if let caseID = session.caseID {
                     Text("Bundled evaluation case \(caseID)").font(.headline)
+                    Button("Record both rules") {
+                        guard let fixture = CoachingFixture(rawValue: caseID) else { return }
+                        do {
+                            let rules = try CoachingEvaluation.recordRules(fixture, in: CoachingEvaluation.directory)
+                            ruleStatus = "Most common focus: \(rules.mostCommonFocus.rawValue). Latest scored miss: \(rules.latestMiss)."
+                        } catch {
+                            ruleStatus = "Could not record rule results."
+                        }
+                    }
+                    if let ruleStatus { Text(ruleStatus).accessibilityIdentifier("evaluation-rule-results") }
                 }
                 Text("\(session.reps.count) guided reps").font(.title2.bold())
                 VStack(alignment: .leading, spacing: 10) {
@@ -269,28 +276,27 @@ struct SessionDebrief: View {
                     CoachCard {
                         CheckedFinding(result: displayed)
                         Text("Next session").font(.headline)
-                        ForEach(Array(displayed.drills.enumerated()), id: \.offset) { index, focus in
+                        ForEach(Array(displayed.assignments.enumerated()), id: \.offset) { index, assignment in
                             Label {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(displayed.title(for: focus)).fontWeight(.semibold)
+                                    Text(assignment.title).fontWeight(.semibold)
                                         .accessibilityIdentifier("debrief-drill-\(index + 1)")
-                                    Text(displayed.instruction(for: focus))
+                                    Text(assignment.instruction)
                                 }
                             } icon: {
                                 Image(systemName: "\(index + 1).circle")
                             }
                         }
                     }
-                    if session.caseID == nil, let focus = displayed.drills.first {
-                        NavigationLink("Practice this next") { GuidedPractice(focus: focus) }
+                    if session.caseID == nil, let assignment = displayed.assignments.first {
+                        NavigationLink("Practice this next") { GuidedPractice(assignment: assignment) }
                             .buttonStyle(.borderedProminent).tint(trainerActionFill)
                     }
                 }
                 if FirebaseCoach.isConfigured {
                     if pending != nil { ProgressView("Reading the session") }
                     CoachButtons(onDevice: "Debrief on this iPhone", cloud: "Debrief with Gemini", busy: pending != nil,
-                                 askOnDevice: { if reserve(.onDeviceOnly) { pending = .onDeviceOnly } },
-                                 askCloud: { if reserve(.cloudThenOnDevice) { askingCloud = true } })
+                                 askOnDevice: { begin(.onDeviceOnly) }, askCloud: { askingCloud = true })
                 } else {
                     coachSetupMessage
                 }
@@ -306,50 +312,48 @@ struct SessionDebrief: View {
         .navigationBarTitleDisplayMode(.inline)
         .tint(trainerTint)
         .task(id: pending) {
-            guard let pending else { return }
-            if session.caseID != nil {
-                guard evaluationReady else { return }
-                evaluationReady = false
-            }
+            guard session.caseID == nil, let pending else { return }
             let result = await FirebaseCoach.debrief(for: session, reach: pending)
             guard !Task.isCancelled else { return }
-            apply(result)
+            coaching = result?.display
             self.pending = nil
         }
-        .onDisappear { pending = nil }
+        .onDisappear { if session.caseID == nil { pending = nil } }
         .confirmationDialog("Send this session to Gemini?", isPresented: $askingCloud, titleVisibility: .visible) {
-            Button("Send \(session.reps.count) reps") { pending = .cloudThenOnDevice }
-            Button("Cancel", role: .cancel) { apply(session.resolve(.declined, request: .cloudThenOnDevice)) }
+            Button("Send \(session.reps.count) reps") { begin(.cloudThenOnDevice) }
+            Button("Cancel", role: .cancel) { begin(.cloudThenOnDevice, declined: true) }
         } message: {
             Text("Firebase receives these simulated reps’ tag results, POGO ranges and times between marks. If the cloud request fails, the iPhone model can answer.")
         }
     }
 
-    private func reserve(_ request: CoachReach) -> Bool {
-        guard let caseID = session.caseID else { return true }
-        guard let fixture = CoachingFixture(rawValue: caseID) else { return false }
+    private func begin(_ request: CoachReach, declined: Bool = false) {
+        guard let caseID = session.caseID, let fixture = CoachingFixture(rawValue: caseID) else {
+            if declined { coaching = session.resolve(.declined, request: request)?.display }
+            else { pending = request }
+            return
+        }
         do {
-            guard try CoachingEvaluation.reserve(fixture, request: request, in: evidenceDirectory) else {
+            guard let attempt = try CoachingEvaluation.start(fixture, request: request, in: CoachingEvaluation.directory, perform: { session in
+                if declined { return session.resolve(.declined, request: request) }
+                return await FirebaseCoach.debrief(for: session, reach: request)
+            }) else {
                 captureStatus = "Evaluation slot already used."
-                return false
+                return
             }
             captureStatus = nil
-            evaluationReady = true
-            return true
+            pending = request
+            Task {
+                do {
+                    coaching = try await attempt.value
+                    captureStatus = "Evaluation record saved."
+                } catch {
+                    captureStatus = "Could not save this evaluation record."
+                }
+                pending = nil
+            }
         } catch {
             captureStatus = "Could not reserve this evaluation slot."
-            return false
-        }
-    }
-
-    private func apply(_ result: (display: CheckedCoaching, capture: CoachingCapture?)?) {
-        coaching = result?.display
-        guard let capture = result?.capture else { return }
-        do {
-            try capture.save(in: evidenceDirectory)
-            captureStatus = "Evaluation record saved."
-        } catch {
-            captureStatus = "Could not save this evaluation record."
         }
     }
 }
@@ -365,7 +369,6 @@ private struct CoachingEvaluationCases: View {
 
 private struct CheckedFinding: View {
     let result: CheckedCoaching
-    var isRep = false
 
     var body: some View {
         if let route = result.actualRoute {
@@ -375,9 +378,7 @@ private struct CheckedFinding: View {
         Text(result.summary).accessibilityIdentifier("coach-went-well")
         Text("Verified finding").font(.headline)
         Text(result.finding).accessibilityIdentifier("coach-to-work-on")
-        Text(isRep && result.disposition == .accepted
-             ? "The model selected the finding. The app supplied the figures and chose the authored drill."
-             : result.credit)
+        Text(result.credit)
             .font(.footnote).foregroundStyle(.secondary)
     }
 }

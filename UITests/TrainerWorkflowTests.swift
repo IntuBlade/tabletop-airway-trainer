@@ -155,6 +155,7 @@ final class TrainerWorkflowTests: XCTestCase {
 
         walkGuidedRep(in: app, started: true)
         XCTAssertTrue(app.staticTexts["Authored references"].exists)
+        XCTAssertTrue(app.staticTexts["This rep establishes your personal baseline."].exists)
         let review = XCTAttachment(screenshot: app.screenshot())
         review.name = "Authored reference review"
         review.lifetime = .keepAlways
@@ -172,6 +173,40 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Optional repeat for consistency"].exists)
         XCTAssertEqual(app.staticTexts["coach-drill"].label,
                        "Repeat the view-recovery rep with Lift and Release. Compare the reference ranges on your two marked views.")
+    }
+
+    func testCleanSessionKeepsItsOptionalAssignmentThroughReview() {
+        let app = XCUIApplication()
+        launchWithEmptyHistory(app)
+        walkGuidedRep(in: app)
+        XCTAssertTrue(app.staticTexts["This rep establishes your personal baseline."].exists)
+        app.buttons["Try another rep"].tap()
+        walkGuidedRep(in: app, started: true)
+        XCTAssertFalse(app.staticTexts["This rep establishes your personal baseline."].exists)
+        app.buttons["Debrief 2 guided reps"].tap()
+        let title = "Optional repeat for consistency"
+        let instruction = "Repeat the view-recovery rep with Lift and Release. Compare the reference ranges on your two marked views."
+        XCTAssertEqual(app.staticTexts["debrief-drill-1"].label, title)
+        app.buttons["Practice this next"].tap()
+        XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[instruction].exists)
+        walkGuidedRep(in: app, firstRange: "80–100%", started: true)
+        XCTAssertTrue(app.staticTexts["This rep · " + title].exists)
+        XCTAssertTrue(app.staticTexts[instruction].exists)
+        assertCurrentRanges(in: app, firstEstimate: "80–100%")
+        XCTAssertTrue(app.staticTexts["Previous personal rep"].exists)
+        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Recovered reference against first")).count, 2)
+        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Interval between marks")).count, 2)
+        XCTAssertFalse(app.descendants(matching: .any)["previous-estimate-0"].exists)
+        keepScreen(app, "Completed optional repeat")
+    }
+
+    func assertCurrentRanges(in app: XCUIApplication, firstEstimate: String) {
+        for (index, estimate) in [firstEstimate, "30–50%"].enumerated() {
+            let rows = app.descendants(matching: .any)
+            XCTAssertEqual(rows["current-estimate-\(index)"].firstMatch.value as? String, estimate)
+            XCTAssertEqual(rows["current-reference-\(index)"].firstMatch.value as? String, "30–50%")
+        }
     }
 
     /// Runs against the Firebase variant with a configured project. The hybrid
@@ -353,11 +388,9 @@ final class TrainerWorkflowTests: XCTestCase {
         for part in ["coach-went-well", "coach-to-work-on"] {
             XCTAssertFalse(app.staticTexts[part].label.isEmpty, part)
         }
-        let accepted = isRep
-            ? "The model selected the finding. The app supplied the figures and chose the authored drill."
-            : "The model selected the finding and drill order. The app supplied the figures. The drills are ours."
+        let accepted = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "The model selected ")).firstMatch
         let rejected = "The app could not verify the model’s selection. The finding and drill shown here are built in."
-        XCTAssertTrue(app.staticTexts[accepted].exists || app.staticTexts[rejected].exists)
+        XCTAssertTrue(accepted.exists || app.staticTexts[rejected].exists)
         XCTAssertTrue(app.staticTexts[isRep ? "coach-drill" : "debrief-drill-1"].exists)
     }
 

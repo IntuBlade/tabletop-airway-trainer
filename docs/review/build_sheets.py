@@ -33,19 +33,21 @@ def field(pdf, key, label, x, y, width, height=23, *, multiline=False):
     )
 
 
-def packet_footer(pdf, version):
-    text(pdf, 36, 20, f"Airway Practice    /    Rendered training model    /    Reference set {version}", 9, color=MUTED)
+def packet_footer(pdf, version, app_reference):
+    text(pdf, 36, 20, f"Airway Practice    /    Rendered training model    /    App reference {app_reference[:12]}    /    Packet {version[:12]}", 9, color=MUTED)
     text(pdf, 710, 20, f"{pdf.getPageNumber():02} / 14", 9, color=MUTED)
 
 
-def cover(pdf, version):
+def cover(pdf, version, app_reference):
     text(pdf, 36, 570, "AIRWAY PRACTICE   /   EDUCATOR WORKSHEET", 10, bold=True, color=TEAL)
     text(pdf, 36, 527, "Review the airway references", 30, bold=True)
     text(pdf, 36, 500, "Assess the two landmark tags and the POGO range for each of the 13 modeled views.", 14)
-    text(pdf, 36, 463, "Your review", 16, bold=True)
+    text(pdf, 36, 484, f"App reference (labels JSON, SHA-256)   {app_reference}", 9, color=MUTED)
+    text(pdf, 36, 471, f"Packet (labels JSON and 13 images, SHA-256)   {version}", 9, color=MUTED)
+    text(pdf, 36, 449, "Your review", 16, bold=True)
     field(pdf, "reviewer_role", "Reviewer role and relationship to this lesson (author or independent)", 36, 405, 370)
     field(pdf, "reviewer_code", "Reviewer code for returning this copy", 424, 405, 332)
-    field(pdf, "reviewed_version", f"Version reviewed (enter {version} for this packet)", 36, 350, 370)
+    field(pdf, "reviewed_version", f"Packet reviewed (enter {version[:12]})", 36, 350, 370)
     field(pdf, "review_date", "Date reviewed", 424, 350, 332)
     text(pdf, 36, 311, "How to mark a frame", 16, bold=True)
     for y, line in [
@@ -64,7 +66,7 @@ def cover(pdf, version):
     text(pdf, 36, 70, "Drill selection has its own review. The lab milestone calls for two independent educators to reconcile differences.", 10)
     text(pdf, 36, 52, "BodyParts3D © The Database Center for Life Science. Posed and rendered for Airway Practice. CC BY 4.0.", 9, color=MUTED)
     pdf.linkURL("https://creativecommons.org/licenses/by/4.0/", (36, 49, 542, 64))
-    packet_footer(pdf, version)
+    packet_footer(pdf, version, app_reference)
     pdf.showPage()
 
 
@@ -84,7 +86,7 @@ def scoring_outline(pdf, region, x, y, width, height, key):
     pdf.restoreState()
 
 
-def frame_page(pdf, frame, version):
+def frame_page(pdf, frame, version, app_reference):
     index = frame["id"]
     stem = f"frame_{index:02}"
     text(pdf, 36, 574, "AIRWAY PRACTICE   /   EDUCATOR WORKSHEET", 10, bold=True, color=TEAL)
@@ -123,7 +125,7 @@ def frame_page(pdf, frame, version):
                 fillColor=white, textColor=TEAL,
             )
     field(pdf, stem + "_notes", "Item, reason and suggested correction (if any)", 36, 48, 720, 64, multiline=True)
-    packet_footer(pdf, version)
+    packet_footer(pdf, version, app_reference)
     pdf.showPage()
 
 
@@ -133,14 +135,15 @@ def educator_sheet():
     if [(f["id"], f["renderName"]) for f in frames] != [(i, f"lift-{i:02}.png") for i in range(13)]:
         raise ValueError("Expected the 13 public lesson frames, lift-00 through lift-12")
     digest = sha256(reference_data)
+    app_reference = digest.hexdigest()
     for frame in frames:
         digest.update((ASSETS / frame["renderName"]).read_bytes())
-    version = digest.hexdigest()[:12]
+    version = digest.hexdigest()
     pdf = Canvas(str(HERE / "educator-reference-review.pdf"), pagesize=landscape(letter), invariant=1)
     pdf.setTitle("Airway Practice | Independent educator reference review")
-    cover(pdf, version)
+    cover(pdf, version, app_reference)
     for frame in frames:
-        frame_page(pdf, frame, version)
+        frame_page(pdf, frame, version, app_reference)
     pdf.save()
 
 

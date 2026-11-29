@@ -33,6 +33,7 @@ private struct ExampleSession {
 
 private struct ExampleSessionDetail: View {
     let example: ExampleSession
+    @State private var savedResponses = [CoachingCapture]()
 
     var body: some View {
         let reps = example.fixture.reps
@@ -76,6 +77,21 @@ private struct ExampleSessionDetail: View {
                     Text(example.explanation)
                 }
 
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Saved model responses").font(.headline).accessibilityAddTraits(.isHeader)
+                    if savedResponses.isEmpty {
+                        Text("No matching model response is saved for this example.")
+                    }
+                    ForEach(savedResponses, id: \.attemptID) { record in
+                        if let route = record.actualRoute, let selection = record.rawAnswer {
+                            Text("Saved response · \(route.rawValue)").font(.subheadline.bold())
+                            Text("Selected evidence: \(selection.citation)")
+                            Text("Requested drill order: \(selection.priorities.joined(separator: ", "))")
+                            Text(record.disposition == .accepted ? "The app accepted this selection." : "The app rejected this selection and showed a built-in finding.")
+                        }
+                    }
+                }
+
                 if let focus = RepSummary.latestScoredMiss(reps) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Built-in drill · \(focus.title)").font(.headline).accessibilityAddTraits(.isHeader)
@@ -83,7 +99,7 @@ private struct ExampleSessionDetail: View {
                         Text(focus.drill)
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        NavigationLink("Start personal practice") { GuidedPractice(focus: focus) }
+                        NavigationLink("Start personal practice") { GuidedPractice(assignment: PracticeAssignment(focus)) }
                             .buttonStyle(.borderedProminent).tint(trainerActionFill)
                             .controlSize(.large)
                         Text("Completing the rep compares it with your own practice or establishes your first personal baseline.")
@@ -94,6 +110,12 @@ private struct ExampleSessionDetail: View {
             .padding(20)
             .frame(maxWidth: 620)
             .frame(maxWidth: .infinity)
+        }
+        .task(id: example.fixture) {
+            let local = (try? CoachingEvaluation.savedResponses(for: example.fixture, in: CoachingEvaluation.directory)) ?? []
+            let bundled = Bundle.main.resourceURL?.appendingPathComponent("GuidedAirway/SavedCoachingResponses")
+            let examples = bundled.flatMap { try? CoachingEvaluation.savedResponses(for: example.fixture, in: $0) } ?? []
+            savedResponses = local + examples.filter { saved in !local.contains { $0.request == saved.request } }
         }
         .navigationTitle("Example session")
         .navigationBarTitleDisplayMode(.inline)

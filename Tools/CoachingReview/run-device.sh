@@ -2,10 +2,11 @@
 # Run one opt-in test against an existing signed Release build-for-testing.
 set -euo pipefail
 if [[ $# != 4 ]]; then
-  echo "usage: $0 {local|gemini} signed.xctestrun iPhone-UDID new-result.xcresult" >&2
+  echo "usage: $0 {rules|local|gemini} signed.xctestrun iPhone-UDID new-result.xcresult" >&2
   exit 2
 fi
 case "$1" in
+  rules) method=testFourProviderFreeRuleRecords ;;
   local) method=testFourLocalOnly ;;
   gemini) method=testFourRequestedGemini ;;
   *) exit 2 ;;

@@ -95,6 +95,8 @@ extension CoachingEvidenceTests {
         let raw = CoachSelection(citation: "3.first.estimateLow", priorities: ["estimate"])
         let result = evidence.review(raw, route: .onDevice, modelVersion: "saved")
         XCTAssertEqual(result.rawAnswer, raw)
+        XCTAssertTrue(result.credit.contains("the first view of rep 3"))
+        XCTAssertTrue(result.credit.contains("app added the comparison"))
         XCTAssertEqual(result.citation, "2.recovered.estimateLow+3.first.estimateLow")
         XCTAssertTrue(result.finding.contains("below its reference on consecutive reps"))
         XCTAssertEqual(evidence.builtIn().citation, result.citation)
@@ -107,9 +109,19 @@ extension CoachingEvidenceTests {
         XCTAssertEqual(result.drills, [.recovery])
         XCTAssertTrue(result.summary.contains("3 of 3"))
         XCTAssertTrue(result.summary.contains("1 withheld"))
-        XCTAssertTrue(result.instruction(for: .recovery).contains("Lift and Release"))
+        XCTAssertTrue(try XCTUnwrap(result.assignments.first).instruction.contains("Lift and Release"))
         let angle = CoachSelection(citation: result.citation, priorities: ["angle"])
         XCTAssertEqual(evidence.review(angle, route: .cloud, modelVersion: "saved").disposition, .rejected)
+    }
+
+    func testCheckedFirstAssignmentCanDifferFromTheRepRule() throws {
+        let mixed = try rep(firstEstimate: .full, firstTag: .unsure)
+        XCTAssertEqual(mixed.focus, .landmarks)
+        let evidence = try XCTUnwrap(CoachingEvidence([mixed]))
+        let result = evidence.review(.init(citation: "1.first.estimateHigh", priorities: ["estimate", "landmarks"]),
+                                     route: .onDevice, modelVersion: "test")
+        XCTAssertEqual(result.disposition, .accepted)
+        XCTAssertEqual(result.assignments.first, PracticeAssignment(.estimate))
     }
 
     func testPerRepNoteDisplaysOnlyRecordedFactsEvenWhenRawAnswerAddsProse() throws {

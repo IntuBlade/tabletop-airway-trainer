@@ -17,6 +17,8 @@ extension TrainerWorkflowTests {
             ("Landmark misses last", "Landmarks", "4 of 4 landmark tags matched", "3 of 4 landmark tags matched")
         ] {
             app.buttons[name].tap()
+            let saved = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Saved response · ")).firstMatch
+            XCTAssertTrue(app.staticTexts["No matching model response is saved for this example."].exists || saved.exists)
             XCTAssertTrue(app.staticTexts["Prewritten explanation"].waitForExistence(timeout: 3))
             XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'On reps 1 and 2'")).firstMatch.exists)
             XCTAssertTrue(app.staticTexts["Built-in drill · \(drill)"].exists)
@@ -68,6 +70,8 @@ extension TrainerWorkflowTests {
         start.tap()
         XCTAssertTrue(app.navigationBars["Landmarks practice"].waitForExistence(timeout: 3))
         walkGuidedRep(in: app, firstRange: "80–100%", started: true)
+        assertCurrentRanges(in: app, firstEstimate: "80–100%")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Scored landmark tags matched")).firstMatch.exists)
         XCTAssertTrue(app.staticTexts["This rep establishes your personal baseline."].exists)
 
         app.navigationBars.buttons.firstMatch.tap()
