@@ -228,29 +228,18 @@ struct NextRep: View {
 }
 
 /// Both initializers use the same signed-app consent, request, validation and display path.
-struct SessionDebrief<PracticeNext: View>: View {
-    private let session: CoachingSession
-    @ViewBuilder let practiceNext: (RepSummary.Focus) -> PracticeNext
+struct SessionDebrief: View {
+    // Keep the reviewed evidence fixed when the next focused rep updates personal history.
+    @State private var session: CoachingSession
 
-    init(reps: [RepSummary], @ViewBuilder practiceNext: @escaping (RepSummary.Focus) -> PracticeNext = { _ in EmptyView() }) {
-        session = .personal(reps)
-        self.practiceNext = practiceNext
+    init(reps: [RepSummary]) {
+        _session = State(initialValue: .personal(reps))
     }
 
-    init(evaluationCase: CoachingFixture,
-         @ViewBuilder practiceNext: @escaping (RepSummary.Focus) -> PracticeNext = { _ in EmptyView() }) {
-        session = CoachingSession(evaluationCase: evaluationCase)
-        self.practiceNext = practiceNext
+    init(evaluationCase: CoachingFixture) {
+        _session = State(initialValue: CoachingSession(evaluationCase: evaluationCase))
     }
 
-    var body: some View {
-        SessionDebriefContent(session: session, practiceNext: practiceNext).id(session.reps.map(\.id))
-    }
-}
-
-private struct SessionDebriefContent<PracticeNext: View>: View {
-    let session: CoachingSession
-    @ViewBuilder let practiceNext: (RepSummary.Focus) -> PracticeNext
     @State private var askingCloud = false
     @State private var pending: CoachReach?
     @State private var coaching: CheckedCoaching?
@@ -287,7 +276,8 @@ private struct SessionDebriefContent<PracticeNext: View>: View {
                         }
                     }
                     if let focus = displayed.drills.first {
-                        practiceNext(focus)
+                        NavigationLink("Practice this next") { GuidedPractice(focus: focus) }
+                            .buttonStyle(.borderedProminent).tint(trainerActionFill)
                     }
                 }
                 if FirebaseCoach.isConfigured {

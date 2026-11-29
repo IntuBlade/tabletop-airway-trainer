@@ -37,6 +37,33 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertTrue(app.buttons["More practice"].exists)
     }
 
+    func testPersonalDebriefStartsTheAssignedRepAndComparesTheLatestCompletedPractice() {
+        let app = XCUIApplication()
+        launchWithEmptyHistory(app)
+        walkGuidedRep(in: app, firstRange: "55–75%")
+        app.buttons["Try another rep"].tap()
+        walkGuidedRep(in: app, firstRange: "80–100%", started: true)
+
+        let open = app.buttons["Debrief 2 guided reps"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        open.tap()
+        let practice = app.buttons["Practice this next"]
+        XCTAssertTrue(practice.waitForExistence(timeout: 5))
+        practice.tap()
+        let focus = app.navigationBars["POGO estimate practice"]
+        XCTAssertTrue(focus.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["2 guided reps"].waitForExistence(timeout: 5))
+
+        practice.tap()
+        XCTAssertTrue(focus.waitForExistence(timeout: 5))
+        walkGuidedRep(in: app, started: true)
+        XCTAssertTrue(app.staticTexts["Previous personal rep"].exists)
+        XCTAssertTrue(app.staticTexts["2 bands above"].exists)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "review-marked-image").count, 2)
+        XCTAssertTrue(app.buttons["Debrief 3 guided reps"].exists)
+    }
+
     func testRecordedRepKeepsAnswersHiddenAndCanRepeat() {
         let app = XCUIApplication()
         app.launch()

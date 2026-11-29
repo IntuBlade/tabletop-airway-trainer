@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0879E614C2E54E52DE551A44 /* BladeRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22324747A04CCADF8152D57 /* BladeRegistration.swift */; };
 		19D0D3A365EA38E481840E30 /* StationReplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6C878EE8F5738978A43328F /* StationReplayView.swift */; };
+		25EA7BE59EBF286BDF35D2B5 /* CoachingFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D04212214A016834639140 /* CoachingFixture.swift */; };
 		2C071D2F53D94B4925EB3149 /* TrainerMarker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C444143C530E05770DFB7B /* TrainerMarker.swift */; };
 		2EE3ACB25D7394762F032AB6 /* RepSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AAD8B946200EEE3924A9479 /* RepSummary.swift */; };
 		34CE3B5CB563FA62C9E96672 /* TrainerWorkflowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0C5F19C763A97001E4319C /* TrainerWorkflowTests.swift */; };
@@ -45,6 +46,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		06D04212214A016834639140 /* CoachingFixture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoachingFixture.swift; sourceTree = "<group>"; };
 		18862F023C43551652BB975E /* TissueLift.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TissueLift.swift; sourceTree = "<group>"; };
 		1D56A48FC6C4634AA80E3E20 /* TabletopTrainer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TabletopTrainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2365352874F0C7E292F29F0B /* TablePlacement.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TablePlacement.swift; sourceTree = "<group>"; };
@@ -189,6 +191,7 @@
 				E3CEFDCF5C9614F3336A3D4F /* StationReplay.swift */,
 				18862F023C43551652BB975E /* TissueLift.swift */,
 				E6C444143C530E05770DFB7B /* TrainerMarker.swift */,
+				06D04212214A016834639140 /* CoachingFixture.swift */,
 			);
 			name = Core;
 			path = Core;
@@ -306,6 +309,7 @@
 				F5A3987632387BB27478E1C0 /* StationReplay.swift in Sources */,
 				EADBD82A737EE67F0715A1A5 /* TissueLift.swift in Sources */,
 				2C071D2F53D94B4925EB3149 /* TrainerMarker.swift in Sources */,
+				25EA7BE59EBF286BDF35D2B5 /* CoachingFixture.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
