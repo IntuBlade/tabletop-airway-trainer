@@ -98,3 +98,31 @@ struct CoachingCapture: Encodable {
         try data.write(to: directory.appendingPathComponent(attemptID.uuidString + ".json"), options: .atomic)
     }
 }
+
+/// A slot belongs to this installation's first evaluation of one frozen case and reach.
+enum CoachingEvaluation {
+    private struct Slot: Decodable {
+        let caseID: String
+        let request: CoachReach
+    }
+
+    static func reserve(_ fixture: CoachingFixture, request: CoachReach, in directory: URL) throws -> Bool {
+        guard request == .onDeviceOnly || request == .cloudThenOnDevice else {
+            throw CocoaError(.fileWriteInvalidFileName)
+        }
+        let files = FileManager.default
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        for url in try files.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) where url.pathExtension == "json" {
+            let slot = try JSONDecoder().decode(Slot.self, from: Data(contentsOf: url))
+            if slot.caseID == fixture.rawValue && slot.request == request { return false }
+        }
+        let marker = directory.appendingPathComponent("INT-4181-v1-\(fixture.rawValue)-\(request.rawValue).reserved")
+        // Atomic exclusive creation, including between two windows or two launches.
+        do {
+            try Data().write(to: marker, options: .withoutOverwriting)
+        } catch let error as CocoaError where error.code == .fileWriteFileExists {
+            return false
+        }
+        return true
+    }
+}
