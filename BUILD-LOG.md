@@ -247,3 +247,13 @@ The 32 Swift tests passed. Device coaching and the cloud route were exercised in
 ### November 28, 2026 — the default rep gets the BodyParts3D airway
 
 The default lesson uses 13 rendered views from openly licensed BodyParts3D anatomy. Rays through Blender's evaluated scene measure visible length along the modeled glottic axis and locate visible areas for the two landmark outlines. The first sliver of the opening is too thin to tag reliably at phone size, so that landmark is withheld. The poses, outlines and POGO ranges are authored references awaiting clinical review.
+
+### November 28, 2026 — verify the published lesson and coaching routes
+
+The standalone build bundles 13 credited BodyParts3D renders. An iOS simulator walkthrough found, lost and recovered the view on those same stills. The rep then showed both authored references. A thin opening in frame 04 stays unscored for the opening tag.
+
+Review clarified the cloud consent, kept the training-only instructions in the app, and changed the coach's inputs to report the same reference POGO range where appropriate. The on-screen rep uses the Recovery drill when the angle drill requires blade controls. The session now sends explicit counts for scored tags and estimates. The revised build passed 38 core tests and all five simulator capture walkthroughs.
+
+The simulator showed an on-device rep, a Gemini rep after consent, a Gemini debrief and an on-device debrief after a staged Gemini error. The fallback returned the expected route but misstated which POGO estimates matched. A separate mixed-session check named the missed estimates correctly and still ranked a drill with no observed misses first. These tests verify routing and the practice flow. Feedback accuracy remains under review.
+
+A signed standalone build with the new lesson installed and launched on an iPhone. The reviewed archive for 0.3 (9) uses App Attest and bundles the 13 stills. The iPhone coaching result and TestFlight availability are pending.
