@@ -25,7 +25,7 @@ struct CoachingSession {
     }
 
     enum Attempt {
-        case answered(CoachSelection, CoachRoute, modelVersion: String)
+        case answered(CoachSelection, CoachRoute?, modelVersion: String, providerJSON: String? = nil)
         case unavailable, declined
     }
 
@@ -33,15 +33,17 @@ struct CoachingSession {
     func resolve(_ attempt: Attempt, request: CoachReach) -> (display: CheckedCoaching, capture: CoachingCapture?)? {
         guard let evidence else { return nil }
         let display: CheckedCoaching
+        var rawJSON: String?
         switch attempt {
-        case let .answered(answer, route, version):
+        case let .answered(answer, route, version, json):
+            rawJSON = json
             display = evidence.review(answer, route: route, modelVersion: version)
         case .unavailable:
             display = evidence.builtIn(.unavailable)
         case .declined:
             display = evidence.builtIn(.declined)
         }
-        return (display, caseID.map { CoachingCapture(caseID: $0, request: request, result: display) })
+        return (display, caseID.map { CoachingCapture(caseID: $0, request: request, result: display, providerJSON: rawJSON) })
     }
 }
 
@@ -70,9 +72,11 @@ struct CoachingCapture: Encodable {
     let modelVersion: String?
     let disposition: CheckedCoaching.Disposition
     let rawAnswer: CoachSelection?
+    let providerJSON: String?
     let displayed: Display
 
-    fileprivate init(caseID: String, request: CoachReach, result: CheckedCoaching) {
+    fileprivate init(caseID: String, request: CoachReach, result: CheckedCoaching, providerJSON: String?) {
+        self.providerJSON = providerJSON
         self.caseID = caseID
         self.request = request
         actualRoute = result.actualRoute

@@ -36,9 +36,9 @@ struct EvidenceNote {
     static func debrief(for session: CoachingSession, reach: CoachReach) async -> (display: CheckedCoaching, capture: CoachingCapture?)? {
         guard let evidence = session.evidence else { return nil }
         #if canImport(FirebaseAILogic) && canImport(FirebaseAppCheck)
-        if let (answer, route, version) = await ask(evidence.prompt, reach: reach, for: EvidenceNote.self) {
+        if let (answer, route, version, raw) = await ask(evidence.prompt, reach: reach, capture: session.caseID != nil, for: EvidenceNote.self) {
             let selection = CoachSelection(citation: answer.citation, priorities: answer.priorities)
-            return session.resolve(.answered(selection, route, modelVersion: version), request: reach)
+            return session.resolve(.answered(selection, route, modelVersion: version, providerJSON: raw), request: reach)
         }
         #endif
         return session.resolve(.unavailable, request: reach)
@@ -80,7 +80,7 @@ struct EvidenceNote {
     }
 
     /// One structured answer from the models this reach allows, and the model that gave it.
-    private static func ask<Answer: Generable>(_ facts: String, reach: CoachReach, for type: Answer.Type) async -> (Answer, CoachRoute, String)? {
+    private static func ask<Answer: Generable>(_ facts: String, reach: CoachReach, capture: Bool, for type: Answer.Type) async -> (Answer, CoachRoute?, String, String?)? {
         guard !Task.isCancelled, let firebase, let ai else { return nil }
         let settings = await settings(from: firebase, refresh: reach.cloudAllowed)
         let system = FirebaseAI.SystemLanguageModel.default
@@ -101,12 +101,13 @@ struct EvidenceNote {
             let response = try await session.respond(to: facts, generating: type)
             guard !Task.isCancelled else { return nil }
             let version = response.rawResponse.modelVersion
-            if version == systemVersion { return (response.content, .onDevice, version) }
+            let raw = capture ? response.rawContent.jsonString : nil
+            if version == systemVersion { return (response.content, .onDevice, version, raw) }
             guard reach.cloudAllowed, version.hasPrefix("gemini-") else {
-                log.error("Unexpected model answered: \(version, privacy: .public)")
-                return nil
+                log.error("The responding model could not be verified for this request.")
+                return (response.content, nil, version, raw)
             }
-            return (response.content, .cloud, version)
+            return (response.content, .cloud, version, raw)
         } catch {
             log.error("The model request did not produce a structured answer.")
             return nil

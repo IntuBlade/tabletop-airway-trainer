@@ -45,15 +45,22 @@ struct CheckedCoaching: Encodable {
 /// A citation names a rep, a marked view and a relationship. Only citations generated from
 /// the supplied measurements can produce a displayed finding. Timing is descriptive.
 struct CoachingEvidence {
-    private enum Measure: Equatable {
+    private enum Pattern: String {
+        case landmarks = "Landmark tags needed review on consecutive reps."
+        case high = "The POGO estimate was above its reference on consecutive reps."
+        case low = "The POGO estimate was below its reference on consecutive reps."
+        case lowerReference = "The recovered reference band was lower on consecutive reps."
+    }
+
+    private enum Measure {
         case tag(Landmark), estimateHigh, estimateLow, reference
 
-        var pattern: String {
+        var pattern: Pattern {
             switch self {
-            case .tag: "Landmark tags needed review on consecutive reps."
-            case .estimateHigh: "The POGO estimate was above its reference on consecutive reps."
-            case .estimateLow: "The POGO estimate was below its reference on consecutive reps."
-            case .reference: "The recovered reference band was lower on consecutive reps."
+            case .tag: .landmarks
+            case .estimateHigh: .high
+            case .estimateLow: .low
+            case .reference: .lowerReference
             }
         }
     }
@@ -165,10 +172,10 @@ struct CoachingEvidence {
         var linked = [String: Choice]()
         for right in reps.indices.dropFirst() {
             let left = right - 1
-            var offered = Set<String>()
+            var offered = Set<Pattern>()
             for a in misses[left] {
                 for b in misses[right] where a.measure.pattern == b.measure.pattern {
-                    var text = "\(a.measure.pattern) \(a.finding) \(b.finding)"
+                    var text = "\(a.measure.pattern.rawValue) \(a.finding) \(b.finding)"
                     // A different earlier gap may explain the shift. Verify the same marked
                     // measure on BOTH later reps. Unsure and withheld cannot establish resolution.
                     let earlier = misses[..<left].reversed().joined().first {
@@ -193,10 +200,10 @@ struct CoachingEvidence {
         result(choice: fallback, drills: [fallback.drill], disposition: disposition)
     }
 
-    func review(_ answer: CoachSelection, route: CoachRoute, modelVersion: String) -> CheckedCoaching {
+    func review(_ answer: CoachSelection, route: CoachRoute?, modelVersion: String) -> CheckedCoaching {
         let order = answer.priorities.compactMap(RepSummary.Focus.init(rawValue:))
         let supported = Set(choices.map(\.drill))
-        guard let choice = choices.first(where: { $0.citation == answer.citation }),
+        guard route != nil, let choice = choices.first(where: { $0.citation == answer.citation }),
               order.first == choice.drill, order.count == answer.priorities.count,
               Set(order).count == order.count, supported.isSuperset(of: order) else {
             return result(choice: fallback, drills: [fallback.drill], disposition: .rejected,

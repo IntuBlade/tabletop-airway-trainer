@@ -127,7 +127,8 @@ extension CoachingEvidenceTests {
     func testCaptureKeepsRawAndDisplayedResultsAndSeparateAttemptsForBundledCasesOnly() throws {
         let session = CoachingSession(evaluationCase: .landmarkMissesLast)
         let raw = CoachSelection(citation: "4.first.epiglottisUnsure", priorities: ["landmarks"])
-        let first = try XCTUnwrap(session.resolve(.answered(raw, .onDevice, modelVersion: "saved-apple"), request: .cloudThenOnDevice))
+        let providerJSON = #"{"citation":"4.first.epiglottisUnsure","priorities":["landmarks"]}"#
+        let first = try XCTUnwrap(session.resolve(.answered(raw, .onDevice, modelVersion: "saved-apple", providerJSON: providerJSON), request: .cloudThenOnDevice))
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let capture = try XCTUnwrap(first.capture)
@@ -139,6 +140,7 @@ extension CoachingEvidenceTests {
         XCTAssertEqual(json["actualRoute"] as? String, "On-device coaching")
         XCTAssertEqual(json["modelVersion"] as? String, "saved-apple")
         XCTAssertEqual(json["disposition"] as? String, "accepted")
+        XCTAssertEqual(json["providerJSON"] as? String, providerJSON)
         XCTAssertEqual((json["rawAnswer"] as? [String: Any])?["citation"] as? String, raw.citation)
         XCTAssertEqual((json["displayed"] as? [String: Any])?["finding"] as? String, first.display.finding)
         XCTAssertTrue(first.display.citation.contains("+"))
@@ -152,5 +154,22 @@ extension CoachingEvidenceTests {
             try outcome.save(in: directory)
         }
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path).count, 3)
+    }
+}
+
+extension CoachingEvidenceTests {
+    func testFrozenInputsKeepTheirFactsAndExposeTheVerifiedEndOfEachHistory() throws {
+        for (fixture, focus, citation) in [
+            (CoachingFixture.highEstimatesLast, RepSummary.Focus.estimate, "3.first.estimateHigh+4.first.estimateHigh"),
+            (.landmarkMissesLast, .landmarks, "3.first.epiglottisUnsure+4.first.epiglottisUnsure")
+        ] {
+            let evidence = try XCTUnwrap(CoachingEvidence(fixture.reps))
+            XCTAssertTrue(evidence.prompt.hasPrefix(RepSummary.sessionFacts(fixture.reps)))
+            let result = evidence.review(.init(citation: citation, priorities: [focus.rawValue]), route: .onDevice, modelVersion: "saved")
+            XCTAssertEqual(result.disposition, .accepted)
+            XCTAssertTrue(result.finding.contains("Rep 3, first view"))
+            XCTAssertTrue(result.finding.contains("Rep 4, first view"))
+            XCTAssertTrue(result.finding.contains("matched on reps 3 and 4"))
+        }
     }
 }
