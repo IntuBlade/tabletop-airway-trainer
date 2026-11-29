@@ -79,7 +79,17 @@ struct RepSummary: Codable, Equatable, Identifiable {
         self.recoverySeconds = recoverySeconds
     }
 
-    var recoveredLessOpening: Bool { Self.rank(recovered.reference) < Self.rank(first.reference) }
+    private var referenceBandChange: Int { Self.rank(recovered.reference) - Self.rank(first.reference) }
+
+    var recoveredLessOpening: Bool { referenceBandChange < 0 }
+
+    private var recoveredViewComparison: String {
+        switch referenceBandChange {
+        case ..<0: "showed less of the opening than the first view"
+        case 0: "was in the same reference POGO range as the first view"
+        default: "showed more of the opening than the first view"
+        }
+    }
 
     /// The focus the facts point to with no model involved. The review screen
     /// shows its drill whether or not a model answers.
@@ -90,11 +100,14 @@ struct RepSummary: Codable, Equatable, Identifiable {
         return .angle
     }
 
+    func nextDrill(allowsAngle: Bool) -> Focus {
+        let focus = self.focus
+        return focus == .angle && !allowsAngle ? .recovery : focus
+    }
+
     /// The rep in plain sentences, for a coaching model.
     var facts: String {
         let seconds = Int(recoverySeconds.rounded())
-        let change = Self.rank(recovered.reference) - Self.rank(first.reference)
-        let compared = change < 0 ? "less of" : change > 0 ? "more of" : "the same amount of"
         let mismatches = first.mismatches(on: "first") + recovered.mismatches(on: "recovered")
         // A small model invents a miss when a clean rep gives it none to name,
         // so a clean rep ends with what there is to say instead.
@@ -102,29 +115,56 @@ struct RepSummary: Codable, Equatable, Identifiable {
         let matched = hasWithheldTags
             ? "Every scored tag and estimate matched the reference."
             : "Every tag and estimate matched the reference, so nothing was missed."
+        let recoveryOutcome = switch referenceBandChange {
+        case ..<0: "brought back less of the opening than the first view"
+        case 0: "returned to the same reference POGO range as the first view"
+        default: "brought back more of the opening than the first view"
+        }
         let outcome = mismatches.isEmpty
-            ? "\(matched) The recovery took \(seconds) seconds "
-                + "and brought back \(compared) the opening \(change == 0 ? "as" : "than") the first view."
+            ? "\(matched) The recovery took \(seconds) seconds and \(recoveryOutcome)."
             : "Did not match the reference: \(mismatches.joined(separator: "; "))."
         return """
         The learner marked a useful view, lost it, and marked a recovered view \(seconds) seconds after the first mark.
         First marked view: \(first.facts)
         Recovered view: \(recovered.facts)
-        The recovered view showed \(compared) the opening compared with the first.
+        The recovered view \(recoveredViewComparison).
         \(outcome)
         """
     }
 
-    /// Several reps, oldest first, one line each, for a session debrief.
+    private var scoredLandmarkFindings: [Finding] {
+        [first.epiglottis, first.opening, recovered.epiglottis, recovered.opening].filter { $0 != .withheld }
+    }
+
+    /// Totals followed by the individual reps, oldest first, for a session debrief.
     static func sessionFacts(_ reps: [RepSummary]) -> String {
-        reps.enumerated().map { index, rep in
-            let tags = [rep.first.epiglottis, rep.first.opening, rep.recovered.epiglottis, rep.recovered.opening]
-                .filter { $0 != .withheld }
-            let gaps = [rep.first.estimateGap, rep.recovered.estimateGap].map { $0 == 0 ? "matched" : "\($0 > 0 ? "+" : "")\($0) bands" }
-            return "Rep \(index + 1): \(tags.filter { $0 == .correct }.count) of \(tags.count) landmark tags matched; "
-                + "POGO estimates \(gaps[0]) then \(gaps[1]); recovered in \(Int(rep.recoverySeconds.rounded())) seconds"
-                + (rep.recoveredLessOpening ? " with less of the opening than the first view." : ".")
-        }.joined(separator: "\n")
+        guard !reps.isEmpty else { return "" }
+        let tags = reps.flatMap(\.scoredLandmarkFindings)
+        let matchingTags = tags.filter { $0 == .correct }.count
+        let estimates = reps.flatMap { [$0.first.estimateGap, $0.recovered.estimateGap] }
+        let matchingEstimates = estimates.filter { $0 == 0 }.count
+        let above = estimates.filter { $0 > 0 }.count
+        let below = estimates.filter { $0 < 0 }.count
+        let repsWithEstimateMisses = reps.filter { $0.first.estimateGap != 0 || $0.recovered.estimateGap != 0 }.count
+        let totals = [
+            "Across \(reps.count) reps, \(matchingTags) of \(tags.count) scored landmark tags matched the reference and \(tags.count - matchingTags) did not match.",
+            "Across both views, \(matchingEstimates) of \(estimates.count) POGO estimates matched the reference and \(above + below) did not match.",
+            "The number of POGO estimates above the reference was \(above). The number below the reference was \(below).",
+            "At least one POGO estimate did not match in \(repsWithEstimateMisses) of \(reps.count) reps."
+        ]
+
+        let details = reps.enumerated().map { index, rep in
+            let tags = rep.scoredLandmarkFindings
+            let gaps = [rep.first.estimateGap, rep.recovered.estimateGap].map { gap in
+                if gap == 0 { return "matched the reference" }
+                let bands = abs(gap)
+                return "\(bands) band\(bands == 1 ? "" : "s") \(gap < 0 ? "below" : "above") the reference"
+            }
+            return "Rep \(index + 1): \(tags.filter { $0 == .correct }.count) of \(tags.count) scored landmark tags matched; "
+                + "first POGO estimate \(gaps[0]); recovered POGO estimate \(gaps[1]); "
+                + "recovery took \(Int(rep.recoverySeconds.rounded())) seconds; the recovered view \(rep.recoveredViewComparison)."
+        }
+        return (totals + details).joined(separator: "\n")
     }
 
     /// The focus most reps in a session point to. Ties go to the earlier case.

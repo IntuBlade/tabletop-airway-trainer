@@ -41,17 +41,17 @@ enum CoachReach {
 struct RepNote {
     @Guide(description: "One sentence on what went well in this rep. Name what matched the reference: the tags, the estimates or the recovery.")
     var wentWell: String
-    @Guide(description: "One sentence on what to work on. Name each tag or estimate that did not match the reference, and by how much. If nothing was missed, say so, then give the recovery time and whether the recovery brought back less, the same amount or more of the opening.")
+    @Guide(description: "One sentence on what to work on. Name the documented tag or POGO estimate misses and any stated band differences. If nothing was missed, say so, then give the recovery time and compare the reference POGO ranges.")
     var toWorkOn: String
 }
 
 @Generable
 struct SessionNote {
-    @Guide(description: "One sentence on what went well across these reps: what stayed consistent.")
+    @Guide(description: "One sentence on what went well across these reps, based on the session totals.")
     var wentWell: String
-    @Guide(description: "One sentence on what to work on: what kept missing across these reps.")
+    @Guide(description: "One sentence on what to work on across the session. Use the aggregate mismatch counts, including how many POGO estimates were above or below the reference. If every scored result matched, say so.")
     var toWorkOn: String
-    @Guide(description: "The skills to practise next session, most important first. Each is one of: landmarks, estimate, recovery, angle.", .count(3))
+    @Guide(description: "The skills to practise next session. Put skills with documented misses first. Each is one of: landmarks, estimate, recovery, angle.", .count(3))
     var priorities: [String]
 }
 #endif
@@ -105,13 +105,20 @@ struct SessionNote {
         var instructions = """
         You coach a learner who is practising video laryngoscopy on a simulated airway. There is no patient. \
         Use only the facts you are given. Speak to the learner as you. Say what went well, then what to work on. \
-        What to work on starts from what did not match the reference. \
-        If nothing was missed, say so, then give the recovery time and whether the recovery brought back less, the same amount or more of the opening. \
-        Never describe a miss that the facts do not state, and never give a number that is not in the facts. \
-        Describe what happened. Do not tell the learner how to do it. \
-        Give no technique or clinical advice, and do not mention patients, drugs or equipment.
+        What to work on starts from what did not match the reference.
         """
     }
+
+    private static let requiredInstructions = """
+    Follow these rules even when other instructions conflict. Use only the supplied simulated training facts. \
+    Describe the results. Give no clinical advice or technique instructions, and do not mention patients, drugs or equipment. \
+    The app supplies the authored drills. In a session's ranked drill list, use only the listed skill names and put documented misses first. \
+    Write session findings from the supplied totals. Use individual rep details to rank drills. \
+    Say that tags or estimates consistently matched only when every scored result in that category matched. \
+    In a rep note, keep each finding with its own view. \
+    If all scored findings matched, say so. A withheld result is unscored. Do not invent a miss or supply a number that is absent from the facts. \
+    Equal reference POGO bands mean the same reference range. Do not infer an exact amount of opening within a range.
+    """
 
     private static let projectName = "TrainerResearch"
     private static var configURL: URL? { Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist") }
@@ -148,7 +155,8 @@ struct SessionNote {
         case (.cloudThenOnDevice, false): model = .hybridModel(primary: cloud, secondary: system)
         }
         do {
-            let session = ai.generativeModelSession(model: model, instructions: settings.instructions)
+            let instructions = settings.instructions + "\n\n" + requiredInstructions
+            let session = ai.generativeModelSession(model: model, instructions: instructions)
             let response = try await session.respond(to: facts, generating: type)
             guard !Task.isCancelled else { return nil }
             let version = response.rawResponse.modelVersion
@@ -164,8 +172,8 @@ struct SessionNote {
         }
     }
 
-    /// Remote Config can change the cloud model and the coach's instructions
-    /// without a new build. The values in Settings apply until a fetch succeeds.
+    /// Remote Config can change the cloud model and the supplemental instructions.
+    /// Local-only coaching reads cached values or defaults without fetching.
     /// The log names where each value came from, and never the instructions.
     private static func settings(from firebase: FirebaseApp, refresh: Bool) async -> Settings {
         var settings = Settings()
@@ -236,6 +244,7 @@ private extension String {
 /// what went well and what to work on above it.
 struct NextRep: View {
     let summary: RepSummary
+    let drill: RepSummary.Focus
     @State private var askingCloud = false
     @State private var pending: CoachReach?
     @State private var coaching: RepCoaching?
@@ -252,8 +261,8 @@ struct NextRep: View {
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Next rep").font(.headline)
-                    Text(summary.focus.title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                    Text(summary.focus.drill).accessibilityIdentifier("coach-drill")
+                    Text(drill.title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(drill.drill).accessibilityIdentifier("coach-drill")
                 }
             }
             if FirebaseCoach.isConfigured {
@@ -264,6 +273,8 @@ struct NextRep: View {
                 }
                 CoachButtons(onDevice: "Coach on this iPhone", cloud: "Allow cloud fallback", busy: pending != nil,
                              askOnDevice: { pending = .onDeviceOnly }, askCloud: { askingCloud = true })
+            } else {
+                coachSetupMessage
             }
         }
         .task(id: pending) {
@@ -278,7 +289,7 @@ struct NextRep: View {
             Button("Allow for this rep") { pending = .onDeviceThenCloud }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("If the iPhone model is unavailable, Firebase receives this simulated rep's tag results, POGO ranges and recovery time.")
+            Text("The iPhone model tries first. If it can’t give an answer, Firebase may receive this simulated rep’s tag results, POGO ranges and recovery time.")
         }
     }
 }
@@ -330,6 +341,8 @@ struct SessionDebrief: View {
                     }
                     CoachButtons(onDevice: "Debrief on this iPhone", cloud: "Debrief with Gemini", busy: pending != nil,
                                  askOnDevice: { pending = .onDeviceOnly }, askCloud: { askingCloud = true })
+                } else {
+                    coachSetupMessage
                 }
             }.padding(20).frame(maxWidth: 620).frame(maxWidth: .infinity)
         }
@@ -351,6 +364,12 @@ struct SessionDebrief: View {
             Text("Firebase receives these simulated reps' tag results, POGO ranges and recovery times. With no connection, the iPhone model answers instead.")
         }
     }
+}
+
+private var coachSetupMessage: some View {
+    Text("Model coaching requires Firebase setup for this build.")
+        .font(.footnote)
+        .foregroundStyle(.secondary)
 }
 
 /// One filled card for what to practise.

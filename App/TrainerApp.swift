@@ -14,6 +14,17 @@ let trainerTint = Color(uiColor: UIColor { traits in
         TrainerBlade.shared.start()
         #endif
     }
+
+    #if DEBUG
+    private static let practiceDefaults: UserDefaults = {
+        let suite = "com.intublade.tabletoptrainer.workflow.history"
+        guard ProcessInfo.processInfo.arguments.contains("--empty-practice-history"),
+              let defaults = UserDefaults(suiteName: suite) else { return .standard }
+        defaults.removePersistentDomain(forName: suite)
+        return defaults
+    }()
+    #endif
+
     var body: some Scene {
         WindowGroup {
             #if DEBUG && canImport(BaseCamera)
@@ -30,6 +41,9 @@ let trainerTint = Color(uiColor: UIColor { traits in
             TrainerHome()
             #endif
         }
+        #if DEBUG
+        .defaultAppStorage(Self.practiceDefaults)
+        #endif
     }
 
     #if DEBUG && canImport(BaseCamera)

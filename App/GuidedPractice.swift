@@ -184,7 +184,9 @@ struct GuidedPractice: View {
                         }
                     }
                 }
-                if let reviewed { NextRep(summary: reviewed) }
+                if let reviewed {
+                    NextRep(summary: reviewed, drill: reviewed.nextDrill(allowsAngle: useBlade))
+                }
                 Button("Try another rep", action: reset).buttonStyle(.borderedProminent).tint(trainerActionFill)
             }.padding(20).frame(maxWidth: 620).frame(maxWidth: .infinity)
         }

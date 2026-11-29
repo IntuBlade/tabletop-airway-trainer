@@ -335,12 +335,48 @@ final class GuidedRepTests: XCTestCase {
         XCTAssertTrue(rep.matchedBothViews)
         XCTAssertEqual(summary.focus, .angle)
         XCTAssertTrue(summary.facts.contains("Every scored tag and estimate matched"))
-        XCTAssertTrue(RepSummary.sessionFacts([summary]).contains("3 of 3 landmark tags matched"))
+        XCTAssertTrue(RepSummary.sessionFacts([summary]).contains("3 of 3 scored landmark tags matched"))
     }
 
     func testSummaryWaitsForTheReview() {
         captures()
         XCTAssertNil(rep.summary)
+    }
+
+    func testSummaryDescribesEqualPOGOBandsAsTheSameReferenceRange() throws {
+        let first = PracticeFrame(id: 5, time: 0, opening: .partial, shift: 0.02)
+        let summary = try XCTUnwrap(RepSummary(first: first, recovered: partial,
+            answers: [answer(first), answer(partial)], recoverySeconds: 2))
+
+        XCTAssertTrue(summary.facts.contains("The recovered view was in the same reference POGO range as the first view."))
+        XCTAssertTrue(summary.facts.hasSuffix("The recovery took 2 seconds and returned to the same reference POGO range as the first view."))
+        XCTAssertTrue(RepSummary.sessionFacts([summary]).contains("the recovered view was in the same reference POGO range as the first view"))
+    }
+
+    func testCleanOnScreenRepGetsAnAuthoredRecoveryDrill() throws {
+        let summary = try XCTUnwrap(RepSummary(first: partial, recovered: partial,
+            answers: [answer(partial), answer(partial)], recoverySeconds: 2))
+
+        XCTAssertEqual(summary.nextDrill(allowsAngle: false), .recovery)
+        XCTAssertEqual(summary.nextDrill(allowsAngle: true), .angle)
+    }
+
+    func testSessionFactsCountMatchesAndMismatchesAcrossMixedReps() throws {
+        let matched = answer(partial)
+        var high = matched
+        high.estimate = .broad
+        high.epiglottis = .unsure
+        var low = matched
+        low.estimate = .narrow
+        let reps = try [[high, matched], [matched, matched], [matched, low]].map { answers in
+            try XCTUnwrap(RepSummary(first: partial, recovered: partial, answers: answers, recoverySeconds: 2))
+        }
+
+        let facts = RepSummary.sessionFacts(reps)
+        XCTAssertTrue(facts.contains("Across 3 reps, 11 of 12 scored landmark tags matched the reference and 1 did not match."))
+        XCTAssertTrue(facts.contains("Across both views, 4 of 6 POGO estimates matched the reference and 2 did not match."))
+        XCTAssertTrue(facts.contains("The number of POGO estimates above the reference was 1. The number below the reference was 1."))
+        XCTAssertTrue(facts.contains("At least one POGO estimate did not match in 2 of 3 reps."))
     }
 
     func testSummaryCarriesTheReviewedFactsAndPointsToOneFocus() throws {
@@ -368,7 +404,8 @@ final class GuidedRepTests: XCTestCase {
 
         XCTAssertEqual(RepSummary.sessionFocus([matched, low, low]), .estimate)
         XCTAssertNil(RepSummary.sessionFocus([]))
-        XCTAssertTrue(RepSummary.sessionFacts([matched, low]).contains("Rep 2: 4 of 4 landmark tags matched; POGO estimates -2 bands then matched"))
+        XCTAssertTrue(RepSummary.sessionFacts([matched, low]).contains("Rep 2: 4 of 4 scored landmark tags matched; "
+            + "first POGO estimate 2 bands below the reference; recovered POGO estimate matched the reference"))
     }
 
     func testSessionRecordKeepsTheNewestTenReps() throws {

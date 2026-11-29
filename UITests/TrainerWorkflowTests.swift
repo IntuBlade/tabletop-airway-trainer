@@ -18,14 +18,22 @@ final class TrainerWorkflowTests: XCTestCase {
     /// way to start another rep.
     func testFirstScreenKeepsTheSessionDebriefBesideTheStart() {
         let app = XCUIApplication()
-        app.launch()
-        walkGuidedRep(in: app)
-        app.buttons["Try another rep"].tap()
-        walkGuidedRep(in: app, started: true)
-        app.navigationBars.buttons.firstMatch.tap()
+        launchWithEmptyHistory(app)
+        let start = app.buttons["Start a guided rep"]
         let debrief = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Debrief'")).firstMatch
+        XCTAssertFalse(debrief.exists)
+
+        walkGuidedRep(in: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Recent practice"].exists)
+        XCTAssertFalse(debrief.exists)
+
+        walkGuidedRep(in: app)
+        app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(debrief.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Start a guided rep"].exists)
+        XCTAssertEqual(debrief.label, "Debrief 2 guided reps")
+        XCTAssertTrue(start.exists)
         XCTAssertTrue(app.buttons["More practice"].exists)
     }
 
@@ -73,6 +81,18 @@ final class TrainerWorkflowTests: XCTestCase {
         review.name = "Authored reference review"
         review.lifetime = .keepAlways
         add(review)
+    }
+
+    func testPublicBuildExplainsCoachingSetupAndKeepsTheRecoveryDrill() throws {
+        let app = XCUIApplication()
+        app.launch()
+        walkGuidedRep(in: app)
+        try XCTSkipIf(app.buttons["Coach on this iPhone"].exists, "Run against the public build without Firebase.")
+        let message = app.staticTexts["Model coaching requires Firebase setup for this build."]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Next rep"].exists)
+        XCTAssertEqual(app.staticTexts["coach-drill"].label,
+                       "Ease off until the opening is gone, then bring back the same amount of opening you marked first.")
     }
 
     /// Runs against the Firebase variant with a configured project. The hybrid
@@ -140,6 +160,22 @@ final class TrainerWorkflowTests: XCTestCase {
         print("PACED ON-DEVICE: \(answered.label)")
         assertRepCoachParts(in: app)
         if paced { Thread.sleep(forTimeInterval: 8) }
+    }
+
+    func testRepCloudConsentExplainsTheFallback() throws {
+        let app = XCUIApplication()
+        try openRepCoach(in: app)
+        app.buttons["Allow cloud fallback"].tap()
+
+        let copy = "The iPhone model tries first. If it can’t give an answer, Firebase may receive this simulated rep’s tag results, POGO ranges and recovery time."
+        let message = app.staticTexts.matching(NSPredicate(format: "label == %@", copy)).firstMatch
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Allow for this rep"].exists)
+        XCTAssertFalse(app.staticTexts["Cloud coaching"].exists)
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "Rep cloud consent"
+        capture.lifetime = .keepAlways
+        add(capture)
     }
 
     /// The app launches with its on-device model switched off, as on an iPhone
@@ -214,22 +250,33 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertEqual(route, "On-device coaching")
     }
 
-    private func debrief(in app: XCUIApplication, with button: String) throws -> String {
-        app.launch()
-        walkGuidedRep(in: app, firstRange: "55–75%")
+    func testSessionDebriefReadsAMixedSessionOnThisIPhone() throws {
+        let app = XCUIApplication()
+        let route = try debrief(in: app, with: "Debrief on this iPhone", firstRanges: ["55–75%", nil, "5–25%"])
+        XCTAssertEqual(route, "On-device coaching")
+    }
+
+    private func debrief(in app: XCUIApplication, with button: String, firstRanges: [String?] = ["55–75%", nil]) throws -> String {
+        launchWithEmptyHistory(app)
+        walkGuidedRep(in: app, firstRange: firstRanges[0])
         try XCTSkipUnless(app.buttons["Coach on this iPhone"].waitForExistence(timeout: 3), "This build has no Firebase project configured.")
-        app.buttons["Try another rep"].tap()
-        walkGuidedRep(in: app, started: true)
+        for range in firstRanges.dropFirst() {
+            app.buttons["Try another rep"].tap()
+            walkGuidedRep(in: app, firstRange: range, started: true)
+        }
         app.navigationBars.buttons.firstMatch.tap()
         let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Debrief'")).firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 5))
+        XCTAssertEqual(open.label, "Debrief \(firstRanges.count) guided reps")
         if paced { Thread.sleep(forTimeInterval: 3) }
         open.tap()
         XCTAssertTrue(app.buttons[button].waitForExistence(timeout: 5))
         if paced { Thread.sleep(forTimeInterval: 4) }
         app.buttons[button].tap()
-        if paced { Thread.sleep(forTimeInterval: 3) }
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Send'")).firstMatch.tap()
+        if button == "Debrief with Gemini" {
+            if paced { Thread.sleep(forTimeInterval: 3) }
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Send'")).firstMatch.tap()
+        }
         let route = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["On-device coaching", "Cloud coaching"])).firstMatch
         XCTAssertTrue(route.waitForExistence(timeout: 60))
         // The same two parts a rep gets, then our drills in the order the model chose.
@@ -274,6 +321,13 @@ final class TrainerWorkflowTests: XCTestCase {
             default: ""
             }
         }
+    }
+
+    private func launchWithEmptyHistory(_ app: XCUIApplication) {
+        app.launchArguments.append("--empty-practice-history")
+        app.launch()
+        XCTAssertTrue(app.buttons["Start a guided rep"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Recent practice"].exists)
     }
 
     private func walkGuidedRep(in app: XCUIApplication, firstRange: String? = nil, started: Bool = false,

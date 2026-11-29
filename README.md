@@ -2,7 +2,7 @@
 
 Airway Practice is an iPhone trainer for one part of video laryngoscopy: finding the view of the airway, losing it, and getting it back. It is for paramedics, residents and students who have a phone, and do not have a simulation lab on hand.
 
-It was built for #BuildHybridAI on iOS. A coach reads each practice rep with Apple's on-device model and falls back to Gemini, both through one Firebase AI Logic hybrid session.
+It was built for #BuildHybridAI on iOS. The coach tries Apple's on-device model first for a rep. With the learner's permission for that rep, a Firebase AI Logic hybrid session can fall back to Gemini if the iPhone model can't give an answer.
 
 ## Why it exists
 
@@ -28,24 +28,24 @@ Both coaching tasks run through `FirebaseAI.generativeModelSession` with a hybri
 ```mermaid
 flowchart LR
     R[One rep's results] --> A[Apple on-device model]
-    A -- unavailable, and the learner said yes for this rep --> G[Gemini]
+    A -- unavailable or request fails, with consent for this rep --> G[Gemini]
     S[Up to ten reps] --> G2[Gemini]
     G2 -- no connection, or the call fails --> A2[Apple on-device model]
 ```
 
 | Task | First model | Fallback | Why |
 |---|---|---|---|
-| Note on one rep | Apple Foundation Models, on the iPhone | Gemini, after a yes for that rep | The input is five sentences. On the phone it is private, free and works with no signal. |
+| Note on one rep | Apple Foundation Models, on the iPhone | Gemini can answer if the iPhone model is unavailable or the request fails, after a yes for that rep. | The input is five sentences. On the phone it is private, free and works with no signal. |
 | Debrief of a session | Gemini | Apple Foundation Models | Reading ten reps and ranking drills is where the larger model is visibly better. The phone still answers offline. |
 
 - **Structured output.** Each answer is a `@Generable` type (`RepNote`, `SessionNote`), so both models return the same fields. Text that is empty or too long is dropped, and the drill we wrote stays on screen.
 - **The route is shown.** Every answer is labelled "On-device coaching" or "Cloud coaching", from the model version in the response.
 - **App Check** is enforced on the cloud call.
-- **Remote Config** can change the Gemini model (`coach_cloud_model`) and the coach's instructions (`coach_instructions`) without a new build. The defaults in the app apply until a fetch succeeds. A debug build fetches on every request, and the coach's log says whether each value came from Remote Config or from the defaults.
+- **Remote Config** can change the Gemini model (`coach_cloud_model`) and provide additional coaching instructions (`coach_instructions`). App instructions always require the model to describe only the supplied training facts, omit clinical advice and technique instructions, and distinguish a shared POGO range from equal opening size. The app supplies the drills. Local-only coaching uses cached settings or built-in defaults without waiting for a fetch. The app attempts a refresh only on a route the learner has authorized to use the cloud. The coach log identifies the source of each setting.
 
 ### What a model is sent
 
-Only the results of a simulated rep: whether each tag matched, the estimated and reference POGO ranges, and the seconds between the two marks. No image, no name and no patient data. [Core/RepSummary.swift](Core/RepSummary.swift) builds that text and is covered by tests.
+A rep summary contains the tag findings, the estimated and reference POGO ranges, and the seconds between the two marks. Session debriefs also receive match and mismatch totals across the selected reps. The model receives training results only. [Core/RepSummary.swift](Core/RepSummary.swift) builds the text and is covered by tests.
 
 ## Run it
 
@@ -79,6 +79,7 @@ Finish a guided rep and use **Coach on this iPhone** or **Allow cloud fallback**
 - The rep is driven by on-screen Lift and Release buttons. Driving it from a real blade is research work, described in [docs/RESEARCH-BUILD.md](docs/RESEARCH-BUILD.md).
 - The drills and reference ranges are authored for this exercise and need independent review.
 - It does not replace a manikin. There is no tissue feel and no tube.
+- Next steps are a physical practice mouth and a learner pilot.
 
 [BUILD-LOG.md](BUILD-LOG.md) is the dated record of what was built, what failed and what was measured.
 
