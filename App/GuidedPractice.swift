@@ -221,7 +221,12 @@ struct GuidedPractice: View {
                 LabeledContent("Reference range", value: view.reference.band)
             }
             if focus == .estimate {
+                let markedView = index == 0 ? "first view" : "recovered view"
+                let personalRep = showImages ? "This rep" : "Previous personal rep"
                 LabeledContent("Estimate against reference", value: view.estimateDifference)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(personalRep), \(markedView) estimate against reference")
+                    .accessibilityValue(view.estimateDifference)
             }
         }
         if focus == .recovery {
