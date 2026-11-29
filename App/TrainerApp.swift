@@ -19,8 +19,10 @@ let trainerTint = Color(uiColor: UIColor { traits in
         #endif
     }
 
+    static let usesWorkflowHistory = ProcessInfo.processInfo.arguments.contains("--empty-practice-history")
+
     private static let practiceDefaults: UserDefaults = {
-        guard ProcessInfo.processInfo.arguments.contains("--empty-practice-history") else { return .standard }
+        guard usesWorkflowHistory else { return .standard }
         let suite = "com.intublade.tabletoptrainer.workflow.history"
         guard let defaults = UserDefaults(suiteName: suite) else {
             preconditionFailure("Cannot open the isolated workflow history.")
