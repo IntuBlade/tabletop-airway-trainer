@@ -4,12 +4,12 @@ Airway Practice lets you mark a rendered airway view, lose it, recover it and co
 
 ## Source and build
 
-The app and UI tests in this check come from commit `1eb06a7ba3fcfa89be1f285ff1e7cf709cbf0cc7`. This evidence page is a later commit. The public project is `TabletopTrainer.xcodeproj`, scheme **TabletopTrainer**. The operator’s Firebase-enabled signed Release uses the same sources, version **0.3 (10)** and a separately registered Firebase configuration. Build number alone cannot distinguish revisions.
+The app and UI tests in this check come from commit `320ca339c33cb28dcfa3a525c3754ab06d801191`. This evidence page is a later commit. The public project is `TabletopTrainer.xcodeproj`, scheme **TabletopTrainer**. The operator’s Firebase-enabled signed Release uses the same sources, version **0.3 (10)** and a separately registered Firebase configuration. Build number alone cannot distinguish revisions.
 
 ```sh
 git clone https://github.com/IntuBlade/tabletop-airway-trainer.git
 cd tabletop-airway-trainer
-git checkout --detach 1eb06a7ba3fcfa89be1f285ff1e7cf709cbf0cc7
+git checkout --detach 320ca339c33cb28dcfa3a525c3754ab06d801191
 git rev-parse HEAD
 open TabletopTrainer.xcodeproj
 ```
@@ -58,9 +58,11 @@ The missing-model and example tests use an explicit isolated launch with `--no-m
 
 ## Evidence
 
-The operator build compiled with Xcode 27.2 (27B52). The app, UI test runner and UI test bundle passed code-signature verification. The app identifier is `com.intublade.tabletoptrainer`, the signing team is `U7FYRC56QD`, and the app CDHash is `de09066de24d6c980777ed3493bd0bf2bd3dc4ee`. The signed run file is `TabletopTrainer_iphoneos27.2-arm64.xctestrun`, SHA-256 `e0ead44745ddaa29abd98d6b8693d7cf7ad40deaabc28b6dda9544c9ec8355f3`. The generated signed build and Firebase configuration stay with the operator. The UI test bundle CDHash is `d89a26193a264a712fa824556a974d6d3414314c`. The app/test revision includes integration tip `b458a71`. The later preflight update `5544696` changes only the comparison document. The separate INT-4186 runner targets only the four frozen cases per phase. The four personal acceptance selectors reserve no case slots.
+The operator build compiled with Xcode 27.2 (27B52). The app, UI test runner and UI test bundle passed code-signature verification. The app identifier is `com.intublade.tabletoptrainer`, the signing team is `U7FYRC56QD`, and the app CDHash is `de09066de24d6c980777ed3493bd0bf2bd3dc4ee`. The signed run file is `TabletopTrainer_iphoneos27.2-arm64.xctestrun`, SHA-256 `e0ead44745ddaa29abd98d6b8693d7cf7ad40deaabc28b6dda9544c9ec8355f3`. The generated signed build and Firebase configuration stay with the operator. The UI test bundle CDHash is `51b560341a00c2ea62a9529ce7e2a631d9b2c2c9`. The app/test revision includes integration tip `b458a71`. Scorer preflight `5544696` changes only the comparison document. The separate INT-4186 runner targets only the four frozen cases per phase. The four personal acceptance selectors reserve no case slots.
 
-**Physical acceptance is pending.** The signed build is staged. A device result bundle and matching follow-up phone recording have yet to be supplied for this revision. The [scorer’s preflight and first-outcome table](../coaching-review/evaluation/comparison.md) tracks the separate eight model evaluations.
+The configured Release consent test passed on an iPhone 17 Pro simulator with iOS 26.5. The local result bundle `firebase-consent.xcresult` contains both disclosures. On this runtime, tapping outside the compact popover dismissed the request, retained the built-in drill and showed the declined status on the session. No model request was issued.
+
+**Physical acceptance is pending.** The signed build is staged. A device result bundle and matching follow-up phone recording have yet to be supplied for this revision. Judge access for this revision uses the source checkout above. Availability of a matching TestFlight install has not been verified. The [scorer’s preflight and first-outcome table](../coaching-review/evaluation/comparison.md) tracks the separate eight model evaluations.
 
 Open the matching result bundle in Xcode and select a test’s attachments. The personal workflow keeps **First marked view before reveal**, **Personal session debrief**, **Start assigned POGO estimate rep**, **Focused rep review** and **Previous personal rep comparison**. The example test keeps one screen for each named history. The consent test keeps **Rep cloud consent** and **Personal session cloud consent**. They contain scripted practice.
 
