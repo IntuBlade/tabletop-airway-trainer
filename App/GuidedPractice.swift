@@ -2,7 +2,7 @@ import SwiftUI
 
 @MainActor
 enum PublishedAirway {
-    static let content: (frames: [PracticeFrame], images: [String: UIImage])? = {
+    static let content: (frames: [PracticeFrame], images: [String: UIImage], revision: GuidedLesson.Revision)? = {
         guard let lesson = try? GuidedLesson.load(from: .main) else { return nil }
         var images = [String: UIImage]()
         for frame in lesson.frames {
@@ -10,7 +10,7 @@ enum PublishedAirway {
             else { return nil }
             images[url.lastPathComponent] = image
         }
-        return (lesson.frames, images)
+        return (lesson.frames, images, lesson.revision)
     }()
 }
 
@@ -29,7 +29,7 @@ struct GuidedPractice: View {
     @Environment(\.scenePhase) private var phase
     @AppStorage(SessionRecord.key) private var savedSession = Data()
     @State private var rep = GuidedRep()
-    @State private var reviewed: RepSummary?
+    @State private var reviewed: PersonalRepReview?
     @State private var level = 0
     @State private var useBlade = false
     @State private var baseline: Float?
@@ -37,6 +37,13 @@ struct GuidedPractice: View {
     @State private var lastBladeTime = -Double.infinity
     @State private var hint = ""
     private let frames = PublishedAirway.content?.frames ?? []
+
+    let assignment: PracticeAssignment?
+    private var focus: RepSummary.Focus? { assignment?.focus }
+
+    init(assignment: PracticeAssignment? = nil) {
+        self.assignment = assignment
+    }
 
     var body: some View {
         Group {
@@ -57,7 +64,9 @@ struct GuidedPractice: View {
                 if let frame = first ? rep.first : rep.recovered {
                     FrameQuestions(frame: frame, title: first ? "First marked view" : "Recovered view",
                                    answer: $rep.answers[first ? 0 : 1], button: first ? "Next view" : "Reveal both views") {
-                        rep.submit()
+                        if let revision = PublishedAirway.content?.revision {
+                            reviewed = rep.submit(focus: focus, revision: revision, history: &savedSession)
+                        }
                     }.id(first)
                 }
             case .review:
@@ -66,14 +75,9 @@ struct GuidedPractice: View {
                 capture
             }
         }
-        .navigationTitle(rep.stage == .review ? "Rep review" : "Guided airway practice")
+        .navigationTitle(rep.stage == .review ? "Rep review" : assignment?.practiceTitle ?? "Guided airway practice")
         .navigationBarTitleDisplayMode(.inline)
         .tint(trainerTint)
-        .onChange(of: rep.stage) { _, stage in
-            guard stage == .review, let summary = rep.summary else { return }
-            reviewed = summary
-            savedSession = SessionRecord.adding(summary, to: savedSession)
-        }
         .onChange(of: phase) { _, state in
             guard state != .active, rep.capturing else { return }
             if useBlade { rep.pauseTracking() }
@@ -102,9 +106,12 @@ struct GuidedPractice: View {
     private var capture: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                if let assignment {
+                    Text(assignment.instruction).font(.callout)
+                }
                 Text(prompt).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 #if FIXTURE_TRACKING
-                if rep.stage == .find {
+                if rep.stage == .find && focus == nil {
                     Picker("Practice input", selection: $useBlade) {
                         Text("On screen").tag(false)
                         Text("Blade · Mac target").tag(true)
@@ -170,25 +177,72 @@ struct GuidedPractice: View {
                 Text("Orange dots show your tags. Teal outlines show the authored regions. The landmark references and POGO ranges are awaiting clinical review.")
                     .font(.callout).foregroundStyle(.secondary)
                 AirwayCredit()
-                ForEach(Array([rep.first, rep.recovered].enumerated()), id: \.offset) { index, capture in
-                    if let frame = capture {
-                        let answer = rep.answers[index]
-                        Text(index == 0 ? "First marked view" : "Recovered view").font(.headline)
-                        AirwayFrame(frame: frame, selections: answer, showReference: true)
-                        ForEach(Landmark.allCases, id: \.self) { landmark in
-                            LabeledContent(landmark.title, value: frame.assess(answer[landmark], for: landmark).rawValue)
-                        }
-                        if let chosen = answer.estimate, let reference = frame.opening {
-                            LabeledContent("Your POGO range", value: chosen.band)
-                            LabeledContent("Reference range", value: reference.band)
-                        }
-                    }
-                }
                 if let reviewed {
-                    NextRep(summary: reviewed, drill: reviewed.nextDrill(allowsAngle: useBlade))
+                    if let assignment {
+                        Text("This rep · \(assignment.title)").font(.title3.bold())
+                        Text(assignment.instruction).font(.callout)
+                    }
+                    findings(reviewed.current, showImages: true)
+                    if let previous = reviewed.previous {
+                        if focus != nil {
+                            Divider()
+                            Text("Previous personal rep").font(.title3.bold())
+                            Text(previous.date.formatted(date: .abbreviated, time: .shortened))
+                                .font(.subheadline).foregroundStyle(.secondary)
+                            findings(previous, showImages: false)
+                        }
+                    } else {
+                        Text("This rep establishes your personal baseline.").font(.headline)
+                    }
+                    NextRep(summary: reviewed.current)
+                    PersonalDebriefLink(reps: SessionRecord.reps(in: savedSession))
                 }
                 Button("Try another rep", action: reset).buttonStyle(.borderedProminent).tint(trainerActionFill)
             }.padding(20).frame(maxWidth: 620).frame(maxWidth: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private func findings(_ summary: RepSummary, showImages: Bool) -> some View {
+        if focus == .landmarks {
+            LabeledContent("Scored landmark tags matched", value: summary.landmarkMatchCount)
+        }
+        ForEach(Array([summary.first, summary.recovered].enumerated()), id: \.offset) { index, view in
+            Text(index == 0 ? "First marked view" : "Recovered view").font(.headline)
+            if showImages, let frame = index == 0 ? rep.first : rep.recovered {
+                AirwayFrame(frame: frame, selections: rep.answers[index], showReference: true)
+                    .accessibilityIdentifier("review-marked-image")
+            }
+            if focus == .landmarks || focus == nil {
+                LabeledContent(Landmark.epiglottis.title, value: view.epiglottis.rawValue)
+                LabeledContent(Landmark.opening.title, value: view.opening.rawValue)
+            }
+            if showImages || focus == .estimate {
+                LabeledContent("Your POGO range", value: view.estimate.band)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Your POGO range")
+                    .accessibilityValue(view.estimate.band)
+                    .accessibilityIdentifier("\(showImages ? "current" : "previous")-estimate-\(index)")
+            }
+            if showImages || focus != .landmarks {
+                LabeledContent("Reference range", value: view.reference.band)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Reference range")
+                    .accessibilityValue(view.reference.band)
+                    .accessibilityIdentifier("\(showImages ? "current" : "previous")-reference-\(index)")
+            }
+            if focus == .estimate {
+                let markedView = index == 0 ? "first view" : "recovered view"
+                let personalRep = showImages ? "This rep" : "Previous personal rep"
+                LabeledContent("Estimate against reference", value: view.estimateDifference)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(personalRep), \(markedView) estimate against reference")
+                    .accessibilityValue(view.estimateDifference)
+            }
+        }
+        if focus == .recovery {
+            LabeledContent("Recovered reference against first", value: summary.referenceChange)
+            LabeledContent("Interval between marks", value: "\(summary.recoverySeconds.formatted(.number.precision(.fractionLength(1)))) s")
         }
     }
 

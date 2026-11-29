@@ -34,6 +34,9 @@ _Avoid_: POGO score, percentage
 **On-screen practice**:
 A rep moved with the Lift and Release controls, with no blade.
 
+**Focused rep**:
+A complete view-recovery rep undertaken to practise one authored drill.
+
 ### References
 
 **Authored reference**:
@@ -61,6 +64,9 @@ _Avoid_: Lesson, tip, recommendation
 
 **Session debrief**:
 A read across several saved reps that names the pattern and puts the drills in order.
+
+**Example session**:
+A labeled, scripted history of reps that a learner can explore separately from their own practice history.
 
 **Route**:
 Which model wrote an answer: the one on the phone, or the one in the cloud. It is shown with every answer.

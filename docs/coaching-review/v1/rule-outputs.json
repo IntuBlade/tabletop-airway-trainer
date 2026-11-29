@@ -1,0 +1,26 @@
+[
+  {
+    "latestMiss" : "optionalRepeat",
+    "letter" : "A",
+    "mostCommonFocus" : "angle",
+    "promptID" : "K54"
+  },
+  {
+    "latestMiss" : "landmarks",
+    "letter" : "B",
+    "mostCommonFocus" : "landmarks",
+    "promptID" : "K92"
+  },
+  {
+    "latestMiss" : "estimate",
+    "letter" : "C",
+    "mostCommonFocus" : "angle",
+    "promptID" : "K17"
+  },
+  {
+    "latestMiss" : "estimate",
+    "letter" : "D",
+    "mostCommonFocus" : "landmarks",
+    "promptID" : "K38"
+  }
+]

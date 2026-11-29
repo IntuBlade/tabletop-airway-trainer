@@ -1,3 +1,4 @@
+import CryptoKit
 import ImageIO
 import XCTest
 @testable import TrainerCore
@@ -5,6 +6,9 @@ import XCTest
 final class GuidedLessonTests: XCTestCase {
     func testDefaultLessonLoadsEveryRenderedFrameAcrossAllFivePOGORanges() throws {
         let lesson = try GuidedLesson.load(from: Bundle.module)
+        let referenceURL = try XCTUnwrap(Bundle.module.resourceURL).appendingPathComponent("GuidedAirway/references.json")
+        let reference = SHA256.hash(data: try Data(contentsOf: referenceURL)).map { String(format: "%02x", $0) }.joined()
+        XCTAssertEqual(lesson.revision.reference, reference)
         XCTAssertEqual(lesson.frames.map(\.id), Array(0..<13))
         XCTAssertEqual(Set(lesson.frames.compactMap(\.opening)), Set(Opening.allCases))
         let ranges = try lesson.frames.map { frame in
