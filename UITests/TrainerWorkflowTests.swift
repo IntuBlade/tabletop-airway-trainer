@@ -1,9 +1,38 @@
 import XCTest
 
 final class TrainerWorkflowTests: XCTestCase {
+    /// The first screen offers one way to start a rep. The older practice
+    /// modes wait under one "More practice" row.
+    func testFirstScreenKeepsOlderModesUnderMorePractice() {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["Start a guided rep"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Play marker replay"].exists)
+        XCTAssertFalse(app.buttons["Try recorded practice"].exists)
+        app.buttons["More practice"].tap()
+        XCTAssertTrue(app.buttons["Play marker replay"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Try recorded practice"].exists)
+    }
+
+    /// After two reps the session debrief sits on the first screen beside the
+    /// way to start another rep.
+    func testFirstScreenKeepsTheSessionDebriefBesideTheStart() {
+        let app = XCUIApplication()
+        app.launch()
+        walkGuidedRep(in: app)
+        app.buttons["Try another rep"].tap()
+        walkGuidedRep(in: app, started: true)
+        app.navigationBars.buttons.firstMatch.tap()
+        let debrief = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Debrief'")).firstMatch
+        XCTAssertTrue(debrief.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Start a guided rep"].exists)
+        XCTAssertTrue(app.buttons["More practice"].exists)
+    }
+
     func testRecordedRepKeepsAnswersHiddenAndCanRepeat() {
         let app = XCUIApplication()
         app.launch()
+        app.buttons["More practice"].tap()
         app.buttons["Try recorded practice"].tap()
         let mark = app.buttons["Mark view"]
         XCTAssertTrue(mark.waitForExistence(timeout: 5))
