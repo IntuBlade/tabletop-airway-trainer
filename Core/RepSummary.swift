@@ -92,17 +92,26 @@ struct RepSummary: Codable, Equatable, Identifiable {
 
     /// The rep in plain sentences, for a coaching model.
     var facts: String {
-        let compared = recoveredLessOpening ? "less of" :
-            Self.rank(recovered.reference) > Self.rank(first.reference) ? "more of" : "the same amount of"
+        let seconds = Int(recoverySeconds.rounded())
+        let change = Self.rank(recovered.reference) - Self.rank(first.reference)
+        let compared = change < 0 ? "less of" : change > 0 ? "more of" : "the same amount of"
         let mismatches = first.mismatches(on: "first") + recovered.mismatches(on: "recovered")
+        // A small model invents a miss when a clean rep gives it none to name,
+        // so a clean rep ends with what there is to say instead.
         let hasWithheldTags = [first.epiglottis, first.opening, recovered.epiglottis, recovered.opening].contains(.withheld)
-        let matched = hasWithheldTags ? "Every scored tag and estimate matched the reference." : "Every tag and estimate matched the reference."
+        let matched = hasWithheldTags
+            ? "Every scored tag and estimate matched the reference."
+            : "Every tag and estimate matched the reference, so nothing was missed."
+        let outcome = mismatches.isEmpty
+            ? "\(matched) The recovery took \(seconds) seconds "
+                + "and brought back \(compared) the opening \(change == 0 ? "as" : "than") the first view."
+            : "Did not match the reference: \(mismatches.joined(separator: "; "))."
         return """
-        The learner marked a useful view, lost it, and marked a recovered view \(Int(recoverySeconds.rounded())) seconds after the first mark.
+        The learner marked a useful view, lost it, and marked a recovered view \(seconds) seconds after the first mark.
         First marked view: \(first.facts)
         Recovered view: \(recovered.facts)
         The recovered view showed \(compared) the opening compared with the first.
-        \(mismatches.isEmpty ? matched : "Did not match the reference: \(mismatches.joined(separator: "; ")).")
+        \(outcome)
         """
     }
 
@@ -132,6 +141,17 @@ struct RepSummary: Codable, Equatable, Identifiable {
         return commonest
     }
 
+    /// Our drills in the order a model named them. A word that names no drill
+    /// is dropped, and a drill named twice keeps its first place.
+    static func drills(inOrder words: [String]) -> [Focus] {
+        var ordered = [Focus]()
+        for word in words {
+            let name = word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            if let focus = Focus(rawValue: name), !ordered.contains(focus) { ordered.append(focus) }
+        }
+        return ordered
+    }
+
     private static func rank(_ opening: Opening) -> Int { Opening.allCases.firstIndex(of: opening)! }
 
     private static func phrase(_ finding: Finding) -> String {
@@ -141,6 +161,29 @@ struct RepSummary: Codable, Equatable, Identifiable {
         case .unsure: "was marked unsure"
         case .withheld: "was not scored"
         }
+    }
+}
+
+/// What a model wrote about a rep or a session: what went well, and what to
+/// work on. A part that is empty or too long to show is dropped. The drill
+/// never depends on either part.
+struct CoachReading: Equatable {
+    /// The lengths, in characters, of model text we show.
+    static let shownLengths = 12...360
+
+    let wentWell: String?
+    let toWorkOn: String?
+
+    /// Nil when neither part is fit to show.
+    init?(wentWell: String, toWorkOn: String) {
+        self.wentWell = Self.shown(wentWell)
+        self.toWorkOn = Self.shown(toWorkOn)
+        if self.wentWell == nil && self.toWorkOn == nil { return nil }
+    }
+
+    private static func shown(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return shownLengths.contains(trimmed.count) ? trimmed : nil
     }
 }
 
