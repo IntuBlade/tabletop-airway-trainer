@@ -116,6 +116,12 @@ private struct TrainerHome: View {
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }.buttonStyle(.borderedProminent).tint(trainerActionFill)
                         PersonalDebriefLink(reps: session)
+                        NavigationLink {
+                            ExampleSessions()
+                        } label: {
+                            Label("Explore two example sessions", systemImage: "list.bullet.rectangle")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }.buttonStyle(.bordered)
                         #if canImport(BaseCamera)
                         #if FIXTURE_TRACKING
                         NavigationLink("Wall and slider practice") { FixturePractice() }

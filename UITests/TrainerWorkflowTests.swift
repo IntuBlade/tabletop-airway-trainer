@@ -365,15 +365,15 @@ final class TrainerWorkflowTests: XCTestCase {
         }
     }
 
-    private func launchWithEmptyHistory(_ app: XCUIApplication) {
+    func launchWithEmptyHistory(_ app: XCUIApplication) {
         app.launchArguments.append("--empty-practice-history")
         app.launch()
         XCTAssertTrue(app.buttons["Start a guided rep"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Recent practice"].exists)
     }
 
-    private func walkGuidedRep(in app: XCUIApplication, firstRange: String? = nil, started: Bool = false,
-                               record: Bool = false) {
+    func walkGuidedRep(in app: XCUIApplication, firstRange: String? = nil, started: Bool = false,
+                       record: Bool = false) {
         let bundle = Bundle(for: TrainerWorkflowTests.self)
         guard let url = bundle.url(forResource: "references", withExtension: "json"),
               let data = try? Data(contentsOf: url),
