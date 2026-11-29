@@ -1,0 +1,312 @@
+{
+  "cases" : [
+    {
+      "letter" : "A",
+      "promptID" : "K54",
+      "reps" : [
+        {
+          "date" : 0,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-540000000001",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 60,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-540000000002",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 120,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-540000000003",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 180,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-540000000004",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        }
+      ],
+      "sessionFacts" : "Across 4 reps, 16 of 16 scored landmark tags matched the reference and 0 did not match.\nAcross both views, 8 of 8 POGO estimates matched the reference and 0 did not match.\nThe number of POGO estimates above the reference was 0. The number below the reference was 0.\nAt least one POGO estimate did not match in 0 of 4 reps.\nRep 1: 4 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 2: 4 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 3: 4 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 4: 4 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches."
+    },
+    {
+      "letter" : "B",
+      "promptID" : "K92",
+      "reps" : [
+        {
+          "date" : 0,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "broad",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-920000000001",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 60,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "broad",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-920000000002",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 120,
+          "first" : {
+            "epiglottis" : "Marked unsure",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-920000000003",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 180,
+          "first" : {
+            "epiglottis" : "Marked unsure",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-920000000004",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        }
+      ],
+      "sessionFacts" : "Across 4 reps, 14 of 16 scored landmark tags matched the reference and 2 did not match.\nAcross both views, 6 of 8 POGO estimates matched the reference and 2 did not match.\nThe number of POGO estimates above the reference was 2. The number below the reference was 0.\nAt least one POGO estimate did not match in 2 of 4 reps.\nRep 1: 4 of 4 scored landmark tags matched; first POGO estimate 1 band above the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 55–75% open against a reference of 30–50%, so the estimate is 1 band above the reference.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 2: 4 of 4 scored landmark tags matched; first POGO estimate 1 band above the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 55–75% open against a reference of 30–50%, so the estimate is 1 band above the reference.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 3: 3 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag was marked unsure; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 4: 3 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag was marked unsure; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches."
+    },
+    {
+      "letter" : "C",
+      "promptID" : "K17",
+      "reps" : [
+        {
+          "date" : 0,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-170000000001",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 60,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-170000000002",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 120,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-170000000003",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 180,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "broad",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-170000000004",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        }
+      ],
+      "sessionFacts" : "Across 4 reps, 16 of 16 scored landmark tags matched the reference and 0 did not match.\nAcross both views, 7 of 8 POGO estimates matched the reference and 1 did not match.\nThe number of POGO estimates above the reference was 1. The number below the reference was 0.\nAt least one POGO estimate did not match in 1 of 4 reps.\nRep 1: 4 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 2: 4 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 3: 4 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 4: 4 of 4 scored landmark tags matched; first POGO estimate 1 band above the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 55–75% open against a reference of 30–50%, so the estimate is 1 band above the reference.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches."
+    },
+    {
+      "letter" : "D",
+      "promptID" : "K38",
+      "reps" : [
+        {
+          "date" : 0,
+          "first" : {
+            "epiglottis" : "Marked unsure",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-380000000001",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 60,
+          "first" : {
+            "epiglottis" : "Marked unsure",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-380000000002",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 120,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "broad",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-380000000003",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        },
+        {
+          "date" : 180,
+          "first" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "broad",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "id" : "00000000-0000-4000-8000-380000000004",
+          "recovered" : {
+            "epiglottis" : "Matches the reference",
+            "estimate" : "partial",
+            "opening" : "Matches the reference",
+            "reference" : "partial"
+          },
+          "recoverySeconds" : 4
+        }
+      ],
+      "sessionFacts" : "Across 4 reps, 14 of 16 scored landmark tags matched the reference and 2 did not match.\nAcross both views, 6 of 8 POGO estimates matched the reference and 2 did not match.\nThe number of POGO estimates above the reference was 2. The number below the reference was 0.\nAt least one POGO estimate did not match in 2 of 4 reps.\nRep 1: 3 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag was marked unsure; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 2: 3 of 4 scored landmark tags matched; first POGO estimate matched the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag was marked unsure; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 3: 4 of 4 scored landmark tags matched; first POGO estimate 1 band above the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 55–75% open against a reference of 30–50%, so the estimate is 1 band above the reference.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches.\nRep 4: 4 of 4 scored landmark tags matched; first POGO estimate 1 band above the reference; recovered POGO estimate matched the reference; recovery took 4 seconds; the recovered view was in the same reference POGO range as the first view.\nFirst marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 55–75% open against a reference of 30–50%, so the estimate is 1 band above the reference.\nRecovered marked view: epiglottis tag matches the reference; glottic opening tag matches the reference; estimated 30–50% open against a reference of 30–50%, so the estimate matches."
+    }
+  ],
+  "pogoBands" : {
+    "broad" : "55–75%",
+    "full" : "80–100%",
+    "hidden" : "0%",
+    "narrow" : "5–25%",
+    "partial" : "30–50%"
+  },
+  "version" : "INT-4181-v1"
+}

@@ -163,6 +163,7 @@ struct RepSummary: Codable, Equatable, Identifiable {
             return "Rep \(index + 1): \(tags.filter { $0 == .correct }.count) of \(tags.count) scored landmark tags matched; "
                 + "first POGO estimate \(gaps[0]); recovered POGO estimate \(gaps[1]); "
                 + "recovery took \(Int(rep.recoverySeconds.rounded())) seconds; the recovered view \(rep.recoveredViewComparison)."
+                + "\nFirst marked view: \(rep.first.facts)\nRecovered marked view: \(rep.recovered.facts)"
         }
         return (totals + details).joined(separator: "\n")
     }
@@ -179,6 +180,15 @@ struct RepSummary: Codable, Equatable, Identifiable {
             }
         }
         return commonest
+    }
+
+    /// Latest rep with a scored miss, using the same within-rep priority as focus.
+    /// A nonempty history without a miss offers an optional repeat. Timing is descriptive.
+    static func latestScoredMiss(_ reps: [RepSummary]) -> Focus? {
+        reps.last { rep in
+            !rep.first.tagsMatch || !rep.recovered.tagsMatch ||
+                rep.first.estimateGap != 0 || rep.recovered.estimateGap != 0 || rep.recoveredLessOpening
+        }?.focus
     }
 
     /// Our drills in the order a model named them. A word that names no drill
