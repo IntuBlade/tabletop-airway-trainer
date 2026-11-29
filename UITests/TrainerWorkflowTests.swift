@@ -263,7 +263,7 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", repConsent)).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Allow for this rep"].exists)
         keepScreen(app, "Rep cloud consent")
-        app.buttons["Cancel"].tap()
+        dismissConsent(in: app, confirmation: app.buttons["Allow for this rep"])
         XCTAssertTrue(fallback.waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["coach-drill"].label, drill)
         XCTAssertFalse(app.staticTexts["Cloud coaching"].exists)
@@ -279,7 +279,7 @@ final class TrainerWorkflowTests: XCTestCase {
         let sessionConsent = "Firebase receives these simulated reps’ tag results, POGO ranges and times between marks. If the cloud request fails, the iPhone model can answer."
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", sessionConsent)).firstMatch.waitForExistence(timeout: 5))
         keepScreen(app, "Personal session cloud consent")
-        app.buttons["Cancel"].tap()
+        dismissConsent(in: app, confirmation: app.buttons["Send 2 reps"])
         XCTAssertTrue(app.staticTexts["Cloud review was declined. The finding and drill shown here are built in."].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["coach-to-work-on"].label, finding)
         XCTAssertEqual(app.staticTexts["debrief-drill-1"].label, "POGO estimate")
@@ -287,7 +287,18 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["On-device coaching"].exists)
         app.buttons["Debrief with Gemini"].tap()
         XCTAssertTrue(app.buttons["Send 2 reps"].waitForExistence(timeout: 5))
-        app.buttons["Cancel"].tap()
+        dismissConsent(in: app, confirmation: app.buttons["Send 2 reps"])
+    }
+
+    private func dismissConsent(in app: XCUIApplication, confirmation: XCUIElement) {
+        let cancel = app.buttons["Cancel"]
+        if cancel.exists {
+            cancel.tap()
+        } else {
+            // Compact popovers can expose only the affirmative action. Tap outside to dismiss.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
+        }
+        XCTAssertTrue(confirmation.waitForNonExistence(timeout: 5))
     }
 
     /// The app launches with its on-device model switched off, as on an iPhone
