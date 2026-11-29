@@ -259,7 +259,8 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertEqual(drill, "Say your POGO range out loud before you select it, then compare it with the reference range.")
 
         app.buttons["Allow cloud fallback"].tap()
-        XCTAssertTrue(app.staticTexts["The iPhone model tries first. If it can’t give an answer, Firebase may receive this simulated rep’s tag results, POGO ranges and time between marks."].exists)
+        let repConsent = "The iPhone model tries first. If it can’t give an answer, Firebase may receive this simulated rep’s tag results, POGO ranges and time between marks."
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", repConsent)).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Allow for this rep"].exists)
         keepScreen(app, "Rep cloud consent")
         app.buttons["Cancel"].tap()
@@ -275,7 +276,8 @@ final class TrainerWorkflowTests: XCTestCase {
         let finding = app.staticTexts["coach-to-work-on"].label
         app.buttons["Debrief with Gemini"].tap()
         XCTAssertTrue(app.buttons["Send 2 reps"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Firebase receives these simulated reps’ tag results, POGO ranges and times between marks. If the cloud request fails, the iPhone model can answer."].exists)
+        let sessionConsent = "Firebase receives these simulated reps’ tag results, POGO ranges and times between marks. If the cloud request fails, the iPhone model can answer."
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", sessionConsent)).firstMatch.waitForExistence(timeout: 5))
         keepScreen(app, "Personal session cloud consent")
         app.buttons["Cancel"].tap()
         XCTAssertTrue(app.staticTexts["Cloud review was declined. The finding and drill shown here are built in."].waitForExistence(timeout: 5))
