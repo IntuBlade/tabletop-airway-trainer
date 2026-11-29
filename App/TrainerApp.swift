@@ -9,9 +9,13 @@ let trainerTint = Color(uiColor: UIColor { traits in
 })
 
 @main struct TrainerApp: App {
+    private static let evaluationArgument = ProcessInfo.processInfo.arguments.first {
+        $0.hasPrefix("--coaching-evaluation-case=")
+    }
+
     init() {
         #if canImport(BaseCamera)
-        TrainerBlade.shared.start()
+        if Self.evaluationArgument == nil { TrainerBlade.shared.start() }
         #endif
     }
 
@@ -27,6 +31,22 @@ let trainerTint = Color(uiColor: UIColor { traits in
 
     var body: some Scene {
         WindowGroup {
+            if let argument = Self.evaluationArgument {
+                if let fixture = CoachingFixture(rawValue: String(argument.dropFirst("--coaching-evaluation-case=".count))) {
+                    NavigationStack { SessionDebrief(evaluationCase: fixture) }
+                } else {
+                    Text("Unknown bundled evaluation case.")
+                }
+            } else {
+                normalStart
+            }
+        }
+        #if DEBUG
+        .defaultAppStorage(Self.practiceDefaults)
+        #endif
+    }
+
+    @ViewBuilder private var normalStart: some View {
             #if DEBUG && canImport(BaseCamera)
             #if FIXTURE_TRACKING
             if ProcessInfo.processInfo.arguments.contains("--fixture-replay") {
@@ -40,10 +60,6 @@ let trainerTint = Color(uiColor: UIColor { traits in
             #else
             TrainerHome()
             #endif
-        }
-        #if DEBUG
-        .defaultAppStorage(Self.practiceDefaults)
-        #endif
     }
 
     #if DEBUG && canImport(BaseCamera)

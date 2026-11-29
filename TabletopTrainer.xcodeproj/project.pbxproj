@@ -22,6 +22,7 @@
 		915AD6DC7F16372F0217D43D /* ExampleSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAB382B1656E86794599EBB /* ExampleSessionTests.swift */; };
 		92D0824625F61797949F819C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5AA5C96BC812519E74722079 /* Assets.xcassets */; };
 		94C5A8044A9B6B062BD03D40 /* LiveBlade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56BA95A2AD153C116DD885A5 /* LiveBlade.swift */; };
+		9D6F94031B5C905647E5AD9B /* FrozenCoachingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C216F0C57143E6D0C841B6 /* FrozenCoachingTests.swift */; };
 		A97C2C79381603AF94BFCBEB /* MarkerStation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B5776B2AECA9132DADBC48 /* MarkerStation.swift */; };
 		ABD8C67C6B9BD9D61EADF577 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F12E6B305D067666A61C0883 /* Foundation.framework */; };
 		AEE531BF57D9AACC5C4EBA91 /* TrainerHead.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 3C8665D88867CFAA8376F769 /* TrainerHead.usdz */; };
@@ -54,6 +55,7 @@
 		18862F023C43551652BB975E /* TissueLift.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TissueLift.swift; sourceTree = "<group>"; };
 		1D56A48FC6C4634AA80E3E20 /* TabletopTrainer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TabletopTrainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2365352874F0C7E292F29F0B /* TablePlacement.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TablePlacement.swift; sourceTree = "<group>"; };
+		29C216F0C57143E6D0C841B6 /* FrozenCoachingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FrozenCoachingTests.swift; sourceTree = "<group>"; };
 		2AAD8B946200EEE3924A9479 /* RepSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RepSummary.swift; sourceTree = "<group>"; };
 		32A6AF216D0FE6C654F89016 /* references.json */ = {isa = PBXFileReference; includeInIndex = 1; name = references.json; path = GuidedAirway/references.json; sourceTree = "<group>"; };
 		348B98D1A0B75FED43AD4BDD /* BladeMotionPreview.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeMotionPreview.swift; sourceTree = "<group>"; };
@@ -127,6 +129,7 @@
 			isa = PBXGroup;
 			children = (
 				DB0C5F19C763A97001E4319C /* TrainerWorkflowTests.swift */,
+				29C216F0C57143E6D0C841B6 /* FrozenCoachingTests.swift */,
 				5FAB382B1656E86794599EBB /* ExampleSessionTests.swift */,
 			);
 			name = UITests;
@@ -333,6 +336,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				34CE3B5CB563FA62C9E96672 /* TrainerWorkflowTests.swift in Sources */,
+				9D6F94031B5C905647E5AD9B /* FrozenCoachingTests.swift in Sources */,
 				915AD6DC7F16372F0217D43D /* ExampleSessionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
