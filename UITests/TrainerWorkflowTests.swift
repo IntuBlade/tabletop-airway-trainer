@@ -59,9 +59,24 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertTrue(focus.waitForExistence(timeout: 5))
         walkGuidedRep(in: app, started: true)
         XCTAssertTrue(app.staticTexts["Previous personal rep"].exists)
-        XCTAssertTrue(app.staticTexts["2 bands above"].exists)
+        let rows = app.descendants(matching: .any)
+        let current = rows["This rep, first view estimate against reference"].firstMatch
+        let previous = rows["Previous personal rep, first view estimate against reference"].firstMatch
+        XCTAssertEqual(current.value as? String, "Same band")
+        XCTAssertEqual(previous.value as? String, "2 bands above")
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "review-marked-image").count, 2)
         XCTAssertTrue(app.buttons["Debrief 3 guided reps"].exists)
+
+        let review = XCTAttachment(screenshot: app.screenshot())
+        review.name = "Focused rep review"
+        review.lifetime = .keepAlways
+        add(review)
+        for _ in 0..<5 where !previous.isHittable { app.swipeUp() }
+        XCTAssertTrue(previous.isHittable)
+        let comparison = XCTAttachment(screenshot: app.screenshot())
+        comparison.name = "Previous personal rep comparison"
+        comparison.lifetime = .keepAlways
+        add(comparison)
     }
 
     func testRecordedRepKeepsAnswersHiddenAndCanRepeat() {
