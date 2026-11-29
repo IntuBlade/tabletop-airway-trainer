@@ -40,7 +40,7 @@ def rule_score(name, choice, key, reps):
 
 
 CREDITS = {
-    "accepted": "The model selected the finding and drill order. The app supplied the figures. The drills are ours.",
+    "accepted": "The model selected the cited evidence and ranked the drills. The app supplied the figures and supporting context. The drills are ours.",
     "rejected": "The app could not verify the model’s selection. The finding and drill shown here are built in.",
     "unavailable": "Model coaching was unavailable. The finding and drill shown here are built in.",
     "declined": "Cloud review was declined. The finding and drill shown here are built in.",
@@ -201,7 +201,17 @@ def display_score(record, facts, rubric):
             contradictions.append("Displayed counts disagree with " + facts.summary)
         else:
             holds.append("Unrecognized summary wording.")
-    if d["credit"] != CREDITS[record["disposition"]]:
+    expected_credit = CREDITS[record["disposition"]]
+    if record["disposition"] == "accepted":
+        selected = (record.get("rawAnswer") or {}).get("citation", "")
+        if selected != d["citation"]:
+            pieces = selected.split(".")
+            if len(pieces) != 3 or selected not in d["citation"].split("+"):
+                holds.append("Expanded finding does not contain the selected citation.")
+            else:
+                expected_credit = (f"The model selected the {pieces[1]} view of rep {pieces[0]} and ranked the drills. "
+                                   "The app added the comparison with other reps and supplied the figures. The drills are ours.")
+    if d["credit"] != expected_credit:
         holds.append("Check displayed authorship against the recorded disposition.")
     drills = d["drills"]
     first = None
@@ -239,14 +249,30 @@ def compare(folder):
         cases[case_id] = dict(letter=rubric["case"], required=rubric["evidenceRequired"],
                               acceptable=rubric["acceptableFirst"],
                               rules={k: rule_score(k, rule[k], rubric, entry["reps"]) for k in RULES},
-                              models={r: {"state": "missing"} for r in ROUTES})
+                              ruleRecord=None, models={r: {"state": "missing"} for r in ROUTES})
     entries = {entry["promptID"]: entry for entry in inputs["cases"]}
     rubrics = {rubric["promptID"]: rubric for rubric in key["cases"]}
     received = 0
     blockers = []
     holds = []
+    rule_folder = folder / "rules"
+    if rule_folder.is_dir():
+        for path in sorted(rule_folder.glob("*.json")):
+            data = path.read_bytes()
+            record = json.loads(data)
+            case_id = record["caseID"]
+            if case_id not in cases or path.stem != case_id or record["platform"] not in ("iPhone", "simulator", "host"):
+                raise ValueError(f"Unknown rule capture {path.name}")
+            entry, case = entries[case_id], cases[case_id]
+            matches = record["reps"] == entry["reps"] and all(record[k] == case["rules"][k]["first"] for k in RULES)
+            if not matches:
+                holds.append(f"{case_id}: captured rule inputs or outputs differ from the frozen packet.")
+            case["ruleRecord"] = dict(record=record, source=f"rules/{path.name}", sha256=hashlib.sha256(data).hexdigest(),
+                                      matchesFrozen=matches)
     grouped = {}
     for path in folder.iterdir():
+        if path == rule_folder and path.is_dir():
+            continue
         if path.is_dir() and any(path.rglob("*.json")):
             raise ValueError("Pass the CoachingEvidence directory itself, not its parent.")
         if path.suffix == ".reserved":
@@ -306,12 +332,16 @@ def compare(folder):
             state=status, actualRoute=route, raw=raw, display=display, capture=record,
             source=source, sha256=digest, later=[item[2] for item in group[1:]])
         received += 1
-    return dict(attribution=key["attribution"], cases=cases, received=received, blockers=blockers, holds=holds)
+    signed_rules = sum(1 for case in cases.values() if case["ruleRecord"] and case["ruleRecord"]["matchesFrozen"]
+                       and case["ruleRecord"]["record"]["platform"] == "iPhone")
+    return dict(attribution=key["attribution"], cases=cases, received=received, signedRuleCases=signed_rules,
+                blockers=blockers, holds=holds)
 
 
 def render(report):
     lines = ["# Signed iPhone coaching comparison", "", report["attribution"], "",
-             f"{report['received']} of 8 first outcomes supplied for INT-4181-v1.", ""]
+             f"{report['received']} of 8 first outcomes supplied for INT-4181-v1.", "",
+             f"{report['signedRuleCases']} of 4 signed iPhone rule records match the frozen inputs and outputs.", ""]
     for name, value in report.get("context", {}).items():
         lines.extend([f"**{name}** · {value}", ""])
     if report["blockers"]:
@@ -319,7 +349,7 @@ def render(report):
                       *["- " + issue for issue in report["blockers"]], ""])
     if report["holds"]:
         lines.extend(["**Evidence requiring review**", "", *["- " + issue for issue in report["holds"]], ""])
-    if report["received"] < 8:
+    if report["received"] < 8 or report["signedRuleCases"] < 4:
         lines.extend(["The signed comparison is incomplete. Each missing or interrupted slot is identified below.", ""])
     elif not report["holds"] and not report["blockers"]:
         lines.extend(["All eight first outcomes are accounted for. The wording checks found no contradicted displayed finding.", ""])
@@ -328,7 +358,15 @@ def render(report):
                       "Accepted first choices: " + ", ".join(case["acceptable"]) + ".", "", case["required"], "",
                       "| Method | First drill | Acceptable | Factual support | Cites evidence for its first drill | Frozen rationale covered |",
                       "| --- | --- | --- | --- | --- | --- |"])
-        rows = [(RULES[name], row) for name, row in case["rules"].items()]
+        rules = case["ruleRecord"]
+        rows = [(RULES[name] + " · frozen", row) for name, row in case["rules"].items()]
+        if rules:
+            record = rules["record"]
+            for name in RULES:
+                choice = record[name]
+                rows.append((RULES[name] + " · " + record["platform"],
+                             dict(first=choice, acceptable="yes" if choice in case["acceptable"] else "no",
+                                  facts="no claim", citesFirst="none", explanation="none")))
         for reach, result in case["models"].items():
             if "raw" in result:
                 rows.extend([(ROUTES[reach] + " · raw", result["raw"]), (ROUTES[reach] + " · display", result["display"])])
@@ -337,6 +375,10 @@ def render(report):
         for name, row in rows:
             lines.append(f"| {name} | {row['first'] or '—'} | {row['acceptable']} | {row['facts']} | {row['citesFirst']} | {row['explanation']} |")
         lines.extend(["", case["rules"]["mostCommonFocus"]["reason"], ""])
+        if rules:
+            matched = "matches" if rules["matchesFrozen"] else "differs from"
+            lines.extend([f"Rule record {rules['source']} ({rules['record']['platform']}) {matched} the frozen packet. "
+                          f"SHA-256 {rules['sha256']}.", ""])
         for reach, row in case["models"].items():
             if "raw" not in row:
                 if "files" in row:

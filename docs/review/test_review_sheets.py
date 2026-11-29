@@ -20,7 +20,12 @@ class ReviewSheets(unittest.TestCase):
         files = [assets / "references.json", *sorted(assets.glob("lift-*.png"))]
         version = hashlib.sha256(b"".join(path.read_bytes() for path in files)).hexdigest()[:12]
         self.assertEqual(len(packet.pages), 14)
-        self.assertTrue(all(version in page.extract_text() for page in packet.pages))
+        app_reference = hashlib.sha256(files[0].read_bytes()).hexdigest()
+        self.assertIn(app_reference, packet.pages[0].extract_text())
+        self.assertIn(hashlib.sha256(b"".join(path.read_bytes() for path in files)).hexdigest(), packet.pages[0].extract_text())
+        for page in packet.pages:
+            self.assertIn("App reference " + app_reference[:12], page.extract_text())
+            self.assertIn("Packet " + version, page.extract_text())
         for index, page in enumerate(packet.pages[1:]):
             with self.subTest(frame=index):
                 self.assertIn(f"lift-{index:02}.png", page.extract_text())

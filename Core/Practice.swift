@@ -326,7 +326,7 @@ struct GuidedRep {
         submit()
         guard var current = summary else { return nil }
         current.lessonRevision = revision
-        let previous = focus.flatMap { SessionRecord.baseline(for: $0, comparing: current, in: history) }
+        let previous = SessionRecord.baseline(for: focus ?? .estimate, comparing: current, in: history)
         history = SessionRecord.adding(current, to: history)
         return PersonalRepReview(current: current, previous: previous)
     }
