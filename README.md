@@ -4,6 +4,8 @@ Airway Practice is an iPhone trainer for one part of video laryngoscopy: finding
 
 It was built for #BuildHybridAI on iOS. The coach tries Apple's on-device model first for a rep. With the learner's permission for that rep, a Firebase AI Logic hybrid session can fall back to Gemini if the iPhone model can't give an answer.
 
+For the tested Release revision, the offline walkthrough and the signed-device test list, see the [judge setup and evidence](docs/judge/README.md).
+
 ## Why it exists
 
 - Trainees need at least 50 intubations to reach 90% success within two attempts, and that figure comes mostly from elective cases ([Buis et al., 2016](https://pubmed.ncbi.nlm.nih.gov/26711127/)).
@@ -17,9 +19,10 @@ A learner can lose the view many times on a phone before the first time it happe
 - **A guided rep.** Find the epiglottis, lift to a useful view of the glottic opening and mark it, ease off until it is gone, then get it back and mark it again.
 - **Answers before feedback.** On each marked view the learner tags the epiglottis and the opening and estimates how much of the opening was visible (POGO). Nothing is graded until both views are answered.
 - **A review.** The reference outlines and ranges appear next to the learner's own.
-- **A drill we wrote.** The review always shows one of four authored drills, chosen from the rep's results by plain code.
-- **A coach for the rep.** A model reads the rep summary and writes what went well and what to work on. "Next rep" is the drill.
-- **A debrief for the session.** A model reads up to ten saved reps, writes what went well and what to work on across them, and puts our drills in order.
+- **An authored drill.** The review offers on-screen practice based on the recorded findings. A clean rep can offer an optional repeat.
+- **A coach for the rep.** A model selects a finding. The app checks its support, supplies the figures and chooses the next drill.
+- **A debrief for the session.** After two guided reps, review a verified finding and start the assigned drill. A model can select evidence across up to ten saved reps and rank the authored drills. The app supplies a built-in finding and drill when the selection is unsupported or unavailable.
+- **Two examples.** From home, explore the scripted four-rep histories offline. Each has a prewritten explanation. Starting personal practice from either example uses your own baseline.
 
 ## How it uses Firebase AI Logic
 
@@ -38,7 +41,7 @@ flowchart LR
 | Note on one rep | Apple Foundation Models, on the iPhone | Gemini can answer if the iPhone model is unavailable or the request fails, after a yes for that rep. | The input is five sentences. On the phone it is private, free and works with no signal. |
 | Debrief of a session | Gemini | Apple Foundation Models | With consent, Gemini reviews a sequence of saved reps and ranks the authored drills. A learner can also request an offline debrief. |
 
-- **Structured output.** Each answer is a `@Generable` type (`RepNote`, `SessionNote`), so both models return the same fields. Text that is empty or too long is dropped, and the drill we wrote stays on screen.
+- **Structured output.** Both providers return an `@Generable` selection (`EvidenceNote`) containing a citation and ordered drill identifiers. The app checks these against the scored findings before displaying the result.
 - **The route is shown.** Every answer is labelled "On-device coaching" or "Cloud coaching", from the model version in the response.
 - **App Check** is enforced on the cloud call.
 - **Remote Config** can change the Gemini model (`coach_cloud_model`) and provide additional coaching instructions (`coach_instructions`). App instructions always require the model to describe only the supplied training facts, omit clinical advice and technique instructions, and distinguish a shared POGO range from equal opening size. The app supplies the drills. Local-only coaching uses cached settings or built-in defaults without waiting for a fetch. The app attempts a refresh only on a route the learner has authorized to use the cloud. The coach log identifies the source of each setting.
@@ -72,7 +75,7 @@ Finish a guided rep and use **Coach on this iPhone** or **Allow cloud fallback**
 ## Tests
 
 - `swift test` checks the bundled stills and references, the rep's rules, the summary a model is sent, what is kept of a model's reply, and the saved session.
-- The scheme's UI tests walk a rep in the simulator. With a Firebase project they also ask the coach on the phone, ask it through Gemini with the on-device model switched off, run a debrief, and run a debrief against a Gemini model that does not exist, which has to come back from the on-device model.
+- The judge acceptance tests run without inference. Legacy live hybrid checks require the separate test-runner opt-in `TRAINER_LIVE_COACHING=1`. The frozen comparison has its own two physical-iPhone phases. [Operator instructions](docs/coaching-review/evaluation/README.md).
 
 ## What is not done
 
