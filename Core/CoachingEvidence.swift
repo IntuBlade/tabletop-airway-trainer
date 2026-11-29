@@ -10,8 +10,24 @@ struct CoachSelection: Codable, Equatable {
     let priorities: [String]
 }
 
+struct PracticeAssignment: Codable, Equatable {
+    let focus: RepSummary.Focus
+    let title: String
+    let instruction: String
+
+    init(_ focus: RepSummary.Focus, optionalRepeat: Bool = false) {
+        self.focus = focus
+        title = optionalRepeat ? "Optional repeat for consistency" : focus.title
+        instruction = optionalRepeat
+            ? "Repeat the view-recovery rep with Lift and Release. Compare the reference ranges on your two marked views."
+            : focus.drill
+    }
+
+    var practiceTitle: String { title == focus.title ? "\(title) practice" : title }
+}
+
 struct CheckedCoaching: Encodable {
-    enum Disposition: String, Encodable { case accepted, rejected, builtIn, unavailable, declined }
+    enum Disposition: String, Codable { case accepted, rejected, builtIn, unavailable, declined }
 
     let disposition: Disposition
     let actualRoute: CoachRoute?
@@ -25,7 +41,12 @@ struct CheckedCoaching: Encodable {
 
     var credit: String {
         switch disposition {
-        case .accepted: "The model selected the finding and drill order. The app supplied the figures. The drills are ours."
+        case .accepted:
+            if let selected = rawAnswer?.citation.split(separator: "."), selected.count == 3, rawAnswer?.citation != citation {
+                "The model selected the \(selected[1]) view of rep \(selected[0]) and ranked the drills. The app added the comparison with other reps and supplied the figures. The drills are ours."
+            } else {
+                "The model selected the cited evidence and ranked the drills. The app supplied the figures and supporting context. The drills are ours."
+            }
         case .rejected: "The app could not verify the model’s selection. The finding and drill shown here are built in."
         case .unavailable: "Model coaching was unavailable. The finding and drill shown here are built in."
         case .declined: "Cloud review was declined. The finding and drill shown here are built in."
@@ -33,13 +54,7 @@ struct CheckedCoaching: Encodable {
         }
     }
 
-    func title(for drill: RepSummary.Focus) -> String {
-        optionalRepeat ? "Optional repeat for consistency" : drill.title
-    }
-
-    func instruction(for drill: RepSummary.Focus) -> String {
-        optionalRepeat ? "Repeat the view-recovery rep with Lift and Release. Compare the reference ranges on your two marked views." : drill.drill
-    }
+    var assignments: [PracticeAssignment] { drills.map { PracticeAssignment($0, optionalRepeat: optionalRepeat) } }
 }
 
 /// A citation names a rep, a marked view and a relationship. Only citations generated from

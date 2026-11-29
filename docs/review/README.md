@@ -23,4 +23,4 @@ python3 docs/review/build_sheets.py
 python3 docs/review/test_review_sheets.py
 ```
 
-The source reads only [the public lesson](../../Core/Resources/GuidedAirway/ATTRIBUTION.md), using its 13 PNGs and `references.json`. The version on every educator page is the first 12 hexadecimal digits of SHA-256 over the JSON bytes followed by the 13 PNGs in ascending frame order. It identifies the pictures and reference values together. Keep completed copies outside the public repository.
+The source reads only [the public lesson](../../Core/Resources/GuidedAirway/ATTRIBUTION.md), using its 13 PNGs and `references.json`. The cover prints both SHA-256 digests in full. Every page shows their first 12 digits. App reference identifies the JSON bytes, matching the reference stored in a personal session. Packet identifies those bytes followed by the 13 PNGs in ascending frame order. Keep completed copies outside the public repository.

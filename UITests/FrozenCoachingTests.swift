@@ -1,6 +1,25 @@
 import XCTest
 
 final class FrozenCoachingTests: XCTestCase {
+    func testFourProviderFreeRuleRecords() throws {
+        #if !targetEnvironment(simulator)
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["INT4186_PHASE"] == "rules",
+                          "Select the provider-free rules phase for the signed iPhone.")
+        #endif
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        for (id, common, latest) in [("K54", "angle", "optionalRepeat"), ("K92", "landmarks", "landmarks"),
+                                     ("K17", "angle", "estimate"), ("K38", "landmarks", "estimate")] {
+            app.launchArguments = ["--coaching-evaluation-case=\(id)", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+            app.launch()
+            app.buttons["Record both rules"].tap()
+            let result = app.staticTexts["evaluation-rule-results"]
+            XCTAssertTrue(result.waitForExistence(timeout: 5))
+            XCTAssertEqual(result.label, "Most common focus: \(common). Latest scored miss: \(latest).")
+            attach(app, name: "rules-\(id)")
+        }
+    }
+
     func testFourLocalOnly() throws { try evaluate(cloud: false) }
 
     func testFourRequestedGemini() throws { try evaluate(cloud: true) }
@@ -23,7 +42,7 @@ final class FrozenCoachingTests: XCTestCase {
             reveal(button, in: app, towardBottom: true)
             button.tap()
             let status = app.staticTexts["debrief-evidence-status"]
-            if cloud && !(status.exists && status.label == "Evaluation slot already used.") {
+            if cloud {
                 let send = app.buttons["Send 4 reps"]
                 XCTAssertTrue(send.waitForExistence(timeout: 5), "Missing per-session consent for \(id)")
                 if !consentCaptured {

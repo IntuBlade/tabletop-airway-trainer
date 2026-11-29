@@ -21,6 +21,49 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(case["models"]["onDeviceOnly"]["state"], "missing")
         self.assertIn("0 of 8", render(report))
 
+    def test_rule_records_must_match_frozen_reps_outputs_and_device(self):
+        from score import frozen_packet
+        inputs, _, rules = frozen_packet()
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            records = folder / "rules"
+            records.mkdir()
+            for case, rule in zip(inputs["cases"], rules):
+                path = records / (case["promptID"] + ".json")
+                row = dict(caseID=case["promptID"], platform="iPhone", reps=case["reps"],
+                           latestMiss=rule["latestMiss"], mostCommonFocus=rule["mostCommonFocus"])
+                path.write_text(json.dumps(row))
+            report = compare(folder)
+            self.assertEqual(report["signedRuleCases"], 4)
+            self.assertEqual(report["received"], 0)
+            self.assertFalse(report["holds"])
+            row["platform"] = "simulator"
+            path.write_text(json.dumps(row))
+            self.assertEqual(compare(folder)["signedRuleCases"], 3)
+            for key, wrong in [("reps", []), ("latestMiss", "recovery"), ("mostCommonFocus", "estimate")]:
+                path.write_text(json.dumps(dict(row, **{key: wrong})))
+                report = compare(folder)
+                self.assertTrue(report["holds"])
+                self.assertFalse(report["cases"][row["caseID"]]["ruleRecord"]["matchesFrozen"])
+
+    def test_expanded_citation_requires_credit_for_the_original_view_and_app_context(self):
+        from score import CaseFacts, frozen_packet
+        inputs, _, _ = frozen_packet()
+        entry = next(c for c in inputs["cases"] if c["promptID"] == "K38")
+        facts = CaseFacts(entry, inputs["pogoBands"])
+        raw = {"citation": "4.first.estimateHigh", "priorities": ["estimate"]}
+        citation = "3.first.estimateHigh+4.first.estimateHigh"
+        finding = next(text for text, (key, _) in facts.findings.items() if key == citation)
+        record = self.example()
+        record.update(caseID="K38", rawAnswer=raw, providerJSON=json.dumps(raw), disposition="accepted",
+                      actualRoute="Cloud coaching", modelVersion="gemini-test")
+        record["displayed"].update(citation=citation, finding=finding, summary=facts.summary,
+                                   credit="The model selected the first view of rep 4 and ranked the drills. "
+                                         "The app added the comparison with other reps and supplied the figures. The drills are ours.")
+        self.assertFalse(self.run_capture(record)[0]["holds"])
+        record["displayed"]["credit"] = record["displayed"]["credit"].replace("rep 4", "rep 3")
+        self.assertTrue(self.run_capture(record)[0]["holds"])
+
     def example(self):
         return dict(schemaVersion=1, attemptID="00000000-0000-4000-8000-000000000001",
                     caseID="K17", request="cloudThenOnDevice", recordedAt="2026-11-28T17:00:00Z",
@@ -124,7 +167,7 @@ class ComparisonTests(unittest.TestCase):
         record["displayed"] = dict(optionalRepeat=True, citation=raw["citation"],
             summary="16 of 16 scored landmark tags matched (0 withheld). 8 of 8 POGO estimates matched.",
             finding="Rep 4, recovered view: the reference was 30–50% on the first view and 30–50% on the recovered view, in the same reference band. There were 4 s between marks.",
-            credit="The model selected the finding and drill order. The app supplied the figures. The drills are ours.",
+            credit="The model selected the cited evidence and ranked the drills. The app supplied the figures and supporting context. The drills are ours.",
             drills=[dict(focus="recovery", title="Optional repeat for consistency",
                          instruction="Repeat the view-recovery rep with Lift and Release. Compare the reference ranges on your two marked views.")])
         report, row = self.run_capture(record)

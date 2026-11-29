@@ -2,7 +2,7 @@
 
 Assistant-selected at Andrew’s direction; no clinician or independent educator reviewed the key.
 
-0 of 8 first outcomes supplied for INT-4181-v1.
+0 of 8 first outcomes supplied for INT-4181-v1. The rule choices below come from the frozen desktop packet. Signed iPhone rule records for these four cases are pending.
 
 **Build** · Standalone Release 0.3 (10). The operator observed the first screen on the iPhone with Wi-Fi enabled.
 
