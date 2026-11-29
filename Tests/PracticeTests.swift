@@ -315,6 +315,29 @@ final class GuidedRepTests: XCTestCase {
         XCTAssertFalse(rep.matchedBothViews)
     }
 
+    func testWithheldTagDoesNotPenalizeTheRepOrTheSession() throws {
+        var obscured = stop
+        obscured.ambiguous = .opening
+        rep.observe(obscured, at: 0)
+        XCTAssertTrue(rep.identify(obscured.region(for: .epiglottis)!.center))
+        XCTAssertTrue(rep.mark())
+        for tick in 1...11 { rep.observe(sliver, at: Double(tick) / 10) }
+        rep.observe(stop, at: 1.2)
+        XCTAssertTrue(rep.mark())
+        rep.answers[0] = answer(stop)
+        rep.answers[0].opening = .notVisible
+        rep.submit()
+        rep.answers[1] = answer(stop)
+        rep.submit()
+
+        let summary = try XCTUnwrap(rep.summary)
+        XCTAssertEqual(summary.first.opening, .withheld)
+        XCTAssertTrue(rep.matchedBothViews)
+        XCTAssertEqual(summary.focus, .angle)
+        XCTAssertTrue(summary.facts.contains("Every scored tag and estimate matched"))
+        XCTAssertTrue(RepSummary.sessionFacts([summary]).contains("3 of 3 landmark tags matched"))
+    }
+
     func testSummaryWaitsForTheReview() {
         captures()
         XCTAssertNil(rep.summary)

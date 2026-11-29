@@ -17,7 +17,7 @@ A learner can lose the view many times on a phone before the first time it happe
 - **A guided rep.** Find the epiglottis, lift to a useful view of the glottic opening and mark it, ease off until it is gone, then get it back and mark it again.
 - **Answers before feedback.** On each marked view the learner tags the epiglottis and the opening and estimates how much of the opening was visible (POGO). Nothing is graded until both views are answered.
 - **A review.** The reference outlines and ranges appear next to the learner's own.
-- **A drill we wrote.** The review always shows one of four reviewed drills, chosen from the rep's results by plain code.
+- **A drill we wrote.** The review always shows one of four authored drills, chosen from the rep's results by plain code.
 - **A coach for the rep.** A model reads the rep and writes one observation and one question to carry into the next rep.
 - **A debrief for the session.** A model reads up to ten saved reps, writes the pattern across them, and puts our drills in order.
 
@@ -55,7 +55,7 @@ Only the results of a simulated rep: whether each tag matched, the estimated and
 | iOS simulator or iPhone | iOS 26 or later |
 | On-device coaching | An iPhone or Mac with Apple Intelligence |
 
-**Without Firebase.** Open `TabletopTrainer.xcodeproj`, choose the **TabletopTrainer** scheme and run it in a simulator. Choose **Start a guided rep**. The rep, the review and the drill all work. The public build draws a schematic airway.
+**Without Firebase.** Open `TabletopTrainer.xcodeproj`, choose the **TabletopTrainer** scheme and run it in a simulator. Choose **Start a guided rep**. The rep, the review and the drill all work. Every build uses the same 13 rendered BodyParts3D stills for the default lesson. The landmark outlines and POGO ranges are authored references awaiting clinical review.
 
 **With your own Firebase project.**
 
@@ -69,7 +69,7 @@ Finish a guided rep and use **Coach on this iPhone** or **Allow cloud fallback**
 
 ## Tests
 
-- `swift test` runs 30 checks of the rep's rules, the summary a model is sent and the saved session.
+- `swift test` checks the bundled stills and references, the rep rules, the summary a model is sent and the saved session.
 - The scheme's UI tests walk a rep in the simulator. With a Firebase project they also ask the coach, run a debrief, and run a debrief against a Gemini model that does not exist, which has to come back from the on-device model.
 
 ## What is not done
@@ -84,4 +84,4 @@ Finish a guided rep and use **Coach on this iPhone** or **Allow cloud fallback**
 
 ## License
 
-Apache 2.0. See [LICENSE](LICENSE).
+The app code is Apache 2.0. See [LICENSE](LICENSE). The bundled BodyParts3D renders and their derived references carry separate attribution. [Airway anatomy and license](Core/Resources/GuidedAirway/ATTRIBUTION.md).

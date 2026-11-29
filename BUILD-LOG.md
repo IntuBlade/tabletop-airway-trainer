@@ -235,3 +235,7 @@ The two models differ in a way worth showing. On one rep, both named the POGO es
 Remote Config can now change the Gemini model and the coach's instructions. No values are set in the console yet, so the defaults in the app apply.
 
 All 30 core tests pass. Four simulator runs passed against the live project: on-device, cloud with the on-device model switched off, the debrief through Gemini, and the debrief falling back to the phone. One earlier on-device run today returned no answer and left nothing in the log, so the coach now logs why an answer was missing. The on-device route is still unverified on an iPhone. The four drills and the 12-second "slow recovery" cutoff are ours and have not had clinical review.
+
+### November 28, 2026 — the default rep gets the BodyParts3D airway
+
+The default lesson uses 13 rendered views from openly licensed BodyParts3D anatomy. Rays through Blender's evaluated scene measure visible length along the modeled glottic axis and locate visible areas for the two landmark outlines. The first sliver of the opening is too thin to tag reliably at phone size, so that landmark is withheld. The poses, outlines and POGO ranges are authored references awaiting clinical review.

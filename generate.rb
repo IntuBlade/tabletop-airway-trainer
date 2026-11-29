@@ -15,6 +15,12 @@ checks.add_dependency(app)
   app.add_resources([group.new_file('Assets.xcassets')]) if folder == 'App'
 end
 
+lesson = project.main_group.new_group('Published airway', 'Core/Resources')
+lesson_folder = lesson.new_file('GuidedAirway')
+lesson_folder.last_known_file_type = 'folder'
+app.add_resources([lesson_folder])
+checks.add_resources([lesson.new_file('GuidedAirway/references.json')])
+
 art = project.main_group.new_group('Artwork', 'Artwork')
 app.add_resources([art.new_file('TrainerHead.usdz')])
 
@@ -110,9 +116,8 @@ if ENV['TRAINER_BLADE_SDK'] && ENV['TRAINER_OPENCV_DIR']
     cfg.build_settings['EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]'] = 'FixtureReader.mm'
   end
 end
-# The local replay folder also holds the rendered airway views for the guided
-# rep. Any variant can bundle it, including a simulator build.
-if ENV['TRAINER_FIXTURE_REPLAY']
+# The optional local marker replay belongs to the blade tracking build.
+if ENV['TRAINER_BLADE_SDK'] && ENV['TRAINER_OPENCV_DIR'] && ENV['TRAINER_FIXTURE_REPLAY']
   ref = project.main_group.new_file('.fixture-local/FixtureReplay')
   ref.last_known_file_type = 'folder'
   app.add_resources([ref])

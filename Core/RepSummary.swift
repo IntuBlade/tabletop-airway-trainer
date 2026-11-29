@@ -9,7 +9,7 @@ struct RepSummary: Codable, Equatable, Identifiable {
         let estimate: Opening
         let reference: Opening
 
-        var tagsMatch: Bool { epiglottis == .correct && opening == .correct }
+        var tagsMatch: Bool { epiglottis.matchesOrWithheld && opening.matchesOrWithheld }
 
         /// Bands between the learner's estimate and the reference. Negative is an underestimate.
         var estimateGap: Int { RepSummary.rank(estimate) - RepSummary.rank(reference) }
@@ -17,8 +17,8 @@ struct RepSummary: Codable, Equatable, Identifiable {
         /// Each answer on this view that differs from the reference, in words.
         fileprivate func mismatches(on view: String) -> [String] {
             var found = [String]()
-            if epiglottis != .correct { found.append("the epiglottis tag on the \(view) view") }
-            if opening != .correct { found.append("the glottic opening tag on the \(view) view") }
+            if !epiglottis.matchesOrWithheld { found.append("the epiglottis tag on the \(view) view") }
+            if !opening.matchesOrWithheld { found.append("the glottic opening tag on the \(view) view") }
             if estimateGap != 0 {
                 let bands = "\(abs(estimateGap)) band\(abs(estimateGap) == 1 ? "" : "s")"
                 found.append("the POGO estimate on the \(view) view, \(bands) \(estimateGap < 0 ? "below" : "above") the reference")
@@ -95,12 +95,14 @@ struct RepSummary: Codable, Equatable, Identifiable {
         let compared = recoveredLessOpening ? "less of" :
             Self.rank(recovered.reference) > Self.rank(first.reference) ? "more of" : "the same amount of"
         let mismatches = first.mismatches(on: "first") + recovered.mismatches(on: "recovered")
+        let hasWithheldTags = [first.epiglottis, first.opening, recovered.epiglottis, recovered.opening].contains(.withheld)
+        let matched = hasWithheldTags ? "Every scored tag and estimate matched the reference." : "Every tag and estimate matched the reference."
         return """
         The learner marked a useful view, lost it, and marked a recovered view \(Int(recoverySeconds.rounded())) seconds after the first mark.
         First marked view: \(first.facts)
         Recovered view: \(recovered.facts)
         The recovered view showed \(compared) the opening compared with the first.
-        \(mismatches.isEmpty ? "Every tag and estimate matched the reference." : "Did not match the reference: \(mismatches.joined(separator: "; ")).")
+        \(mismatches.isEmpty ? matched : "Did not match the reference: \(mismatches.joined(separator: "; ")).")
         """
     }
 
@@ -108,8 +110,9 @@ struct RepSummary: Codable, Equatable, Identifiable {
     static func sessionFacts(_ reps: [RepSummary]) -> String {
         reps.enumerated().map { index, rep in
             let tags = [rep.first.epiglottis, rep.first.opening, rep.recovered.epiglottis, rep.recovered.opening]
+                .filter { $0 != .withheld }
             let gaps = [rep.first.estimateGap, rep.recovered.estimateGap].map { $0 == 0 ? "matched" : "\($0 > 0 ? "+" : "")\($0) bands" }
-            return "Rep \(index + 1): \(tags.filter { $0 == .correct }.count) of 4 landmark tags matched; "
+            return "Rep \(index + 1): \(tags.filter { $0 == .correct }.count) of \(tags.count) landmark tags matched; "
                 + "POGO estimates \(gaps[0]) then \(gaps[1]); recovered in \(Int(rep.recoverySeconds.rounded())) seconds"
                 + (rep.recoveredLessOpening ? " with less of the opening than the first view." : ".")
         }.joined(separator: "\n")

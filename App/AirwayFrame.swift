@@ -9,7 +9,7 @@ struct AirwayFrame: View {
     var body: some View {
         Canvas { context, size in
             let bounds = CGRect(origin: .zero, size: size)
-            let rendered = frame.renderName.flatMap { GuidedLesson.images[$0] }
+            let rendered = frame.renderName.flatMap { PublishedAirway.content?.images[$0] }
             if let rendered {
                 context.draw(Image(uiImage: rendered), in: bounds)
             } else {

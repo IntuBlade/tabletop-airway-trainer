@@ -48,6 +48,8 @@ enum Finding: String, Codable {
     case different = "Review the reference"
     case unsure = "Marked unsure"
     case withheld = "Withheld"
+
+    var matchesOrWithheld: Bool { self == .correct || self == .withheld }
 }
 
 struct StillAnswer: Codable {
@@ -110,6 +112,30 @@ struct PracticeFrame: Codable, Identifiable {
         case let .point(point): return region(for: landmark)?.contains(point) == true ? .correct : .different
         case nil: return .withheld
         }
+    }
+}
+
+/// The published stills and authored references used by the default rep.
+struct GuidedLesson {
+    let frames: [PracticeFrame]
+    private let root: URL
+
+    static func load(from bundle: Bundle) throws -> GuidedLesson {
+        guard let resources = bundle.resourceURL else { throw CocoaError(.fileNoSuchFile) }
+        let root = resources.appendingPathComponent("GuidedAirway", isDirectory: true)
+        let data = try Data(contentsOf: root.appendingPathComponent("references.json"))
+        let frames = try JSONDecoder().decode([PracticeFrame].self, from: data)
+        let lesson = GuidedLesson(frames: frames, root: root)
+        guard frames.count == 13, frames.enumerated().allSatisfy({ index, frame in
+            frame.id == index && frame.opening != nil && frame.renderedEpiglottis != nil
+                && frame.renderName == String(format: "lift-%02d.png", index)
+                && lesson.imageURL(for: frame).map { FileManager.default.fileExists(atPath: $0.path) } == true
+        }) else { throw CocoaError(.fileReadCorruptFile) }
+        return lesson
+    }
+
+    func imageURL(for frame: PracticeFrame) -> URL? {
+        frame.renderName.map { root.appendingPathComponent($0) }
     }
 }
 
@@ -295,7 +321,7 @@ struct GuidedRep {
         guard stage == .review, let first, let recovered else { return false }
         return zip([first, recovered], answers).allSatisfy { frame, answer in
             answer.estimate == frame.opening && Landmark.allCases.allSatisfy {
-                frame.assess(answer[$0], for: $0) == .correct
+                frame.assess(answer[$0], for: $0).matchesOrWithheld
             }
         }
     }

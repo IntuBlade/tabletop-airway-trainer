@@ -163,6 +163,7 @@ struct FrameQuestions: View {
                     }
                 }.pickerStyle(.segmented)
                 AirwayFrame(frame: frame, selections: answer) { point in answer[activeLandmark] = .point(point) }
+                if frame.renderName != nil { AirwayCredit() }
                 HStack {
                     Button("Not visible") { answer[activeLandmark] = .notVisible }
                     Button("Unsure") { answer[activeLandmark] = .unsure }

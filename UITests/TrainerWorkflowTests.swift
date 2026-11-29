@@ -56,7 +56,23 @@ final class TrainerWorkflowTests: XCTestCase {
     func testGuidedCaptureLossAndIndependentAnswers() throws {
         let app = XCUIApplication()
         app.launch()
-        walkGuidedRep(in: app)
+        app.buttons["Start a guided rep"].tap()
+        let airway = app.descendants(matching: .any)["guided-airway"].firstMatch
+        XCTAssertTrue(airway.waitForExistence(timeout: 6))
+        XCTAssertEqual(airway.label, "Rendered airway frame")
+        XCTAssertTrue(app.staticTexts["Rendered training model / Not a patient"].exists)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'BodyParts3D'")).firstMatch.exists)
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "Published airway at rest"
+        capture.lifetime = .keepAlways
+        add(capture)
+
+        walkGuidedRep(in: app, started: true)
+        XCTAssertTrue(app.staticTexts["Authored references"].exists)
+        let review = XCTAttachment(screenshot: app.screenshot())
+        review.name = "Authored reference review"
+        review.lifetime = .keepAlways
+        add(review)
     }
 
     /// Runs against the Firebase variant with a configured project. The hybrid
@@ -96,61 +112,20 @@ final class TrainerWorkflowTests: XCTestCase {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["DEMO_PACE"] != nil, "Set DEMO_PACE to record the walkthrough.")
         let app = XCUIApplication()
         app.launch()
-        func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
-        func tap(_ element: XCUIElement, _ x: CGFloat, _ y: CGFloat) {
-            element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
-        }
-        pause(3)
-        app.buttons["Start a guided rep"].tap()
-        let airway = app.descendants(matching: .any)["guided-airway"].firstMatch
-        XCTAssertTrue(airway.waitForExistence(timeout: 6))
-        try XCTSkipUnless(airway.label == "Rendered airway frame", "Bundle the rendered airway views for this recording.")
-        let lift = app.buttons["Lift"]
-        let release = app.buttons["Release"]
-        pause(3)
-        tap(airway, 0.44, 0.17)
-        pause(2.5)
-        for _ in 0..<6 { lift.tap(); pause(0.7) }
-        pause(1.5)
-        app.buttons["Mark useful view"].tap()
-        pause(2.5)
-        lift.tap()
-        pause(1)
-        for _ in 0..<4 { release.tap(); pause(0.8) }
-        XCTAssertTrue(app.buttons["Mark recovered view"].waitForExistence(timeout: 6))
-        pause(2)
-        for _ in 0..<4 { lift.tap(); pause(0.8) }
-        pause(1.5)
-        app.buttons["Mark recovered view"].tap()
-        pause(2)
-        for slot in 0..<2 {
-            let image = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Rendered airway frame")).firstMatch
-            tap(image, 0.45, slot == 0 ? 0.112 : 0.09)
-            pause(1.5)
-            app.segmentedControls.buttons["Glottic opening"].tap()
-            pause(1)
-            tap(image, 0.468, 0.23)
-            pause(1.5)
-            app.buttons.containing(NSPredicate(format: "label CONTAINS 'POGO range'")).firstMatch.tap()
-            pause(1.2)
-            app.buttons["30–50%"].tap()
-            pause(1.5)
-            app.buttons[slot == 0 ? "Next view" : "Reveal both views"].tap()
-            pause(2)
-        }
-        XCTAssertTrue(app.staticTexts["Both views matched"].waitForExistence(timeout: 5))
-        pause(4)
+        Thread.sleep(forTimeInterval: 3)
+        walkGuidedRep(in: app, record: true)
+        Thread.sleep(forTimeInterval: 4)
         let onDevice = app.buttons["Coach on this iPhone"]
         try XCTSkipUnless(onDevice.waitForExistence(timeout: 3), "This build has no Firebase project configured.")
         app.swipeUp()
-        pause(2)
+        Thread.sleep(forTimeInterval: 2)
         app.swipeUp()
-        pause(2)
+        Thread.sleep(forTimeInterval: 2)
         onDevice.tap()
         let answered = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["On-device coaching", "Cloud coaching"])).firstMatch
         _ = answered.waitForExistence(timeout: 30)
         print("PACED ON-DEVICE: \(answered.exists ? answered.label : "no answer")")
-        pause(10)
+        Thread.sleep(forTimeInterval: 10)
     }
 
     /// The coach on the device, paced for screen capture.
@@ -238,43 +213,119 @@ final class TrainerWorkflowTests: XCTestCase {
         return route.label
     }
 
-    private func walkGuidedRep(in app: XCUIApplication, firstRange: String = "30–50%", started: Bool = false) {
+    private struct GuidedReference: Decodable {
+        struct Point: Decodable {
+            let x: CGFloat
+            let y: CGFloat
+        }
+
+        struct Region: Decodable {
+            let center: Point
+        }
+
+        let id: Int
+        let opening: String
+        let renderedEpiglottis: Region
+        let renderedOpening: Region?
+
+        var band: String {
+            switch opening {
+            case "hidden": "0%"
+            case "narrow": "5–25%"
+            case "partial": "30–50%"
+            case "broad": "55–75%"
+            case "full": "80–100%"
+            default: ""
+            }
+        }
+    }
+
+    private func walkGuidedRep(in app: XCUIApplication, firstRange: String? = nil, started: Bool = false,
+                               record: Bool = false) {
+        let bundle = Bundle(for: TrainerWorkflowTests.self)
+        guard let url = bundle.url(forResource: "references", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let frames = try? JSONDecoder().decode([GuidedReference].self, from: data),
+              let starting = frames.first,
+              let lost = frames.last(where: { $0.opening == "hidden" }) else {
+            return XCTFail("The bundled walkthrough references are missing")
+        }
+        let markable = frames.filter { $0.opening == "partial" && $0.renderedOpening != nil }
+        guard markable.count >= 2, let first = markable.dropLast().last, let recovered = markable.last else {
+            return XCTFail("The lesson needs two useful partial views with both landmark regions")
+        }
+
+        func pause(_ seconds: Double) {
+            if record { Thread.sleep(forTimeInterval: seconds) }
+        }
+
+        func tap(_ image: XCUIElement, _ point: GuidedReference.Point) {
+            image.coordinate(withNormalizedOffset: CGVector(dx: point.x, dy: point.y)).tap()
+        }
+
+        func move(_ button: XCUIElement, _ steps: Int) {
+            for _ in 0..<steps {
+                button.tap()
+                pause(0.75)
+            }
+        }
+
         if !started { app.buttons["Start a guided rep"].tap() }
         let airway = app.descendants(matching: .any)["guided-airway"].firstMatch
         XCTAssertTrue(airway.waitForExistence(timeout: 6))
-        let rendered = airway.label == "Rendered airway frame"
+        XCTAssertEqual(airway.label, "Rendered airway frame")
         let lift = app.buttons["Lift"]
         let release = app.buttons["Release"]
-        func tap(_ image: XCUIElement, _ x: CGFloat, _ y: CGFloat) {
-            image.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+        let firstMark = app.buttons["Mark useful view"]
+        let recoveryMark = app.buttons["Mark recovered view"]
+
+        pause(3)
+        if !record {
+            tap(airway, .init(x: 0.09, y: 0.92))
+            XCTAssertFalse(firstMark.exists)
         }
-        tap(airway, 0.09, 0.92)
-        XCTAssertFalse(app.buttons["Mark useful view"].exists)
-        tap(airway, 0.44, rendered ? 0.17 : 0.33)
-        app.buttons["Mark useful view"].tap()
-        XCTAssertFalse(app.buttons["Mark recovered view"].exists)
-        for _ in 0..<6 { lift.tap() }
-        app.buttons["Mark useful view"].tap()
-        lift.tap()
-        XCTAssertFalse(app.buttons["Mark recovered view"].exists)
-        for _ in 0..<4 { release.tap() }
-        XCTAssertTrue(app.buttons["Mark recovered view"].waitForExistence(timeout: 4))
-        for _ in 0..<4 { lift.tap() }
-        app.buttons["Mark recovered view"].tap()
-        for slot in 0..<2 {
-            let key = slot == 0 ? "Next view" : "Reveal both views"
-            XCTAssertFalse(app.buttons[key].isEnabled)
-            let label = rendered ? "Rendered airway frame" : "Synthetic airway frame"
-            let image = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
-            tap(image, rendered ? 0.45 : 0.50, rendered ? (slot == 0 ? 0.112 : 0.09) : 0.33)
+        tap(airway, starting.renderedEpiglottis.center)
+        pause(2.5)
+        if !record {
+            firstMark.tap()
+            XCTAssertFalse(recoveryMark.exists)
+        }
+        move(lift, first.id)
+        pause(1.5)
+        firstMark.tap()
+        pause(2.5)
+        XCTAssertFalse(recoveryMark.exists)
+        move(release, first.id - lost.id)
+        XCTAssertTrue(recoveryMark.waitForExistence(timeout: 6))
+        pause(2)
+        move(lift, recovered.id - lost.id)
+        pause(1.5)
+        recoveryMark.tap()
+        pause(2)
+
+        for (slot, frame) in [first, recovered].enumerated() {
+            guard let opening = frame.renderedOpening else {
+                return XCTFail("The marked view is missing its glottic opening region")
+            }
+            let next = app.buttons[slot == 0 ? "Next view" : "Reveal both views"]
+            XCTAssertFalse(next.isEnabled)
+            let image = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label == %@", "Rendered airway frame")).firstMatch
+            tap(image, frame.renderedEpiglottis.center)
+            pause(1.5)
             app.segmentedControls.buttons["Glottic opening"].tap()
-            tap(image, rendered ? 0.468 : 0.50, rendered ? 0.23 : 0.61)
+            pause(1)
+            tap(image, opening.center)
+            pause(1.5)
             app.buttons.containing(NSPredicate(format: "label CONTAINS 'POGO range'")).firstMatch.tap()
-            app.buttons[slot == 0 ? firstRange : "30–50%"].tap()
+            pause(1.2)
+            app.buttons[(slot == 0 ? firstRange : nil) ?? frame.band].tap()
+            pause(1.5)
             XCTAssertFalse(app.staticTexts["Reference range"].exists)
-            app.buttons[key].tap()
+            next.tap()
+            pause(2)
         }
-        let heading = firstRange == "30–50%" ? "Both views matched" : "View recovered · Review your marks"
+        let heading = (firstRange ?? first.band) == first.band ? "Both views matched" : "View recovered · Review your marks"
         XCTAssertTrue(app.staticTexts[heading].waitForExistence(timeout: 5))
     }
 

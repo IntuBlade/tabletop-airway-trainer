@@ -15,6 +15,8 @@
 		49FBA4CA08048E4004344AC0 /* BladeMotionPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348B98D1A0B75FED43AD4BDD /* BladeMotionPreview.swift */; };
 		57476F879E23BFBCADB095AA /* AirwayFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7447A6EBF111E1B1C2535AFE /* AirwayFrame.swift */; };
 		58B6A7AAD73A9F57B1DBF7CE /* FixturePractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FDB475D0D1C9035A51D922 /* FixturePractice.swift */; };
+		74855CC8A9B0514F8AE10636 /* references.json in Resources */ = {isa = PBXBuildFile; fileRef = 32A6AF216D0FE6C654F89016 /* references.json */; };
+		74E2A9F434CA9C7576F4E1D2 /* GuidedAirway in Resources */ = {isa = PBXBuildFile; fileRef = 3F665799F21EA463358CDD1D /* GuidedAirway */; };
 		92D0824625F61797949F819C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5AA5C96BC812519E74722079 /* Assets.xcassets */; };
 		94C5A8044A9B6B062BD03D40 /* LiveBlade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56BA95A2AD153C116DD885A5 /* LiveBlade.swift */; };
 		A97C2C79381603AF94BFCBEB /* MarkerStation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B5776B2AECA9132DADBC48 /* MarkerStation.swift */; };
@@ -47,8 +49,10 @@
 		1D56A48FC6C4634AA80E3E20 /* TabletopTrainer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TabletopTrainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2365352874F0C7E292F29F0B /* TablePlacement.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TablePlacement.swift; sourceTree = "<group>"; };
 		2AAD8B946200EEE3924A9479 /* RepSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RepSummary.swift; sourceTree = "<group>"; };
+		32A6AF216D0FE6C654F89016 /* references.json */ = {isa = PBXFileReference; includeInIndex = 1; name = references.json; path = GuidedAirway/references.json; sourceTree = "<group>"; };
 		348B98D1A0B75FED43AD4BDD /* BladeMotionPreview.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeMotionPreview.swift; sourceTree = "<group>"; };
 		3C8665D88867CFAA8376F769 /* TrainerHead.usdz */ = {isa = PBXFileReference; includeInIndex = 1; path = TrainerHead.usdz; sourceTree = "<group>"; };
+		3F665799F21EA463358CDD1D /* GuidedAirway */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = GuidedAirway; sourceTree = "<group>"; };
 		53D2936DB4623A89D244214F /* GuidedPractice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GuidedPractice.swift; sourceTree = "<group>"; };
 		56BA95A2AD153C116DD885A5 /* LiveBlade.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveBlade.swift; sourceTree = "<group>"; };
 		5AA5C96BC812519E74722079 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -143,7 +147,18 @@
 				DDFB7A33327D282D86963FBC /* Core */,
 				445D875DE5DCA0792AB16101 /* Artwork */,
 				3A91ECD2DD2008299941382E /* UITests */,
+				9CAE26C7D872F893DAB6577A /* Published airway */,
 			);
+			sourceTree = "<group>";
+		};
+		9CAE26C7D872F893DAB6577A /* Published airway */ = {
+			isa = PBXGroup;
+			children = (
+				3F665799F21EA463358CDD1D /* GuidedAirway */,
+				32A6AF216D0FE6C654F89016 /* references.json */,
+			);
+			name = "Published airway";
+			path = Core/Resources;
 			sourceTree = "<group>";
 		};
 		BBE472BDE3E991A0278F67A9 /* Products */ = {
@@ -254,6 +269,7 @@
 			files = (
 				92D0824625F61797949F819C /* Assets.xcassets in Resources */,
 				AEE531BF57D9AACC5C4EBA91 /* TrainerHead.usdz in Resources */,
+				74E2A9F434CA9C7576F4E1D2 /* GuidedAirway in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -261,6 +277,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				74855CC8A9B0514F8AE10636 /* references.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

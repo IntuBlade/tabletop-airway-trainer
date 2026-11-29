@@ -1,30 +1,27 @@
 import SwiftUI
 
-enum GuidedLesson {
-    private static let rendered: ([PracticeFrame], [String: UIImage])? = {
-        guard let root = Bundle.main.resourceURL?.appending(path: "FixtureReplay/GuidedAirway"),
-              let data = try? Data(contentsOf: root.appending(path: "references.json")),
-              let frames = try? JSONDecoder().decode([PracticeFrame].self, from: data),
-              frames.count == 13 else { return nil }
+@MainActor
+enum PublishedAirway {
+    static let content: (frames: [PracticeFrame], images: [String: UIImage])? = {
+        guard let lesson = try? GuidedLesson.load(from: .main) else { return nil }
         var images = [String: UIImage]()
-        for (index, frame) in frames.enumerated() {
-            guard frame.id == index, frame.renderedEpiglottis != nil, frame.renderedOpening != nil,
-                  let name = frame.renderName, let image = UIImage(contentsOfFile: root.appending(path: name).path)
+        for frame in lesson.frames {
+            guard let url = lesson.imageURL(for: frame), let image = UIImage(contentsOfFile: url.path)
             else { return nil }
-            images[name] = image
+            images[url.lastPathComponent] = image
         }
-        return (frames, images)
+        return (lesson.frames, images)
     }()
-    static let images = rendered?.1 ?? [:]
-    static let frames: [PracticeFrame] = rendered?.0 ?? (0...12).map { i in
-        let band: Opening = switch i {
-        case 0...1: .hidden
-        case 2...4: .narrow
-        case 5...7: .partial
-        case 8...9: .broad
-        default: .full
+}
+
+struct AirwayCredit: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Rendered training model / Not a patient")
+            Text("BodyParts3D, © The Database Center for Life Science · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)")
         }
-        return PracticeFrame(id: i, time: 0, opening: band, shift: Double(i - 6) / 80)
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }
 
@@ -39,9 +36,20 @@ struct GuidedPractice: View {
     @State private var filteredRise: Float = 0
     @State private var lastBladeTime = -Double.infinity
     @State private var hint = ""
-    private let frames = GuidedLesson.frames
+    private let frames = PublishedAirway.content?.frames ?? []
 
     var body: some View {
+        Group {
+            if frames.isEmpty {
+                ContentUnavailableView("Airway unavailable", systemImage: "photo",
+                                       description: Text("The rendered lesson could not be loaded."))
+            } else {
+                stageContent
+            }
+        }
+    }
+
+    @ViewBuilder private var stageContent: some View {
         Group {
             switch rep.stage {
             case .firstQuestions, .secondQuestions:
@@ -108,6 +116,7 @@ struct GuidedPractice: View {
                         hint = rep.identify(point) ? "" : "Look for the edge of the epiglottis and tap again."
                     } : nil)
                     .accessibilityIdentifier("guided-airway")
+                    AirwayCredit()
                 } else {
                     ContentUnavailableView("Waiting for the blade", systemImage: "viewfinder",
                         description: Text("Hold the blade still facing a fixed Mac target mark, then lift your whole hand."))
@@ -157,8 +166,10 @@ struct GuidedPractice: View {
             VStack(alignment: .leading, spacing: 18) {
                 Text(rep.matchedBothViews ? "Both views matched" : "View recovered · Review your marks")
                     .font(.title2.bold())
-                Text("Orange dots show your tags. Teal outlines show the reference regions. POGO ranges are authored for this simulated exercise.")
+                Text("Authored references").font(.headline)
+                Text("Orange dots show your tags. Teal outlines show the authored regions. The landmark references and POGO ranges are awaiting clinical review.")
                     .font(.callout).foregroundStyle(.secondary)
+                AirwayCredit()
                 ForEach(Array([rep.first, rep.recovered].enumerated()), id: \.offset) { index, capture in
                     if let frame = capture {
                         let answer = rep.answers[index]
