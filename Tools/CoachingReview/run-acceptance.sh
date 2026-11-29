@@ -32,4 +32,4 @@ for method in "${tests[@]}"; do
   selection+=("-only-testing:TrainerWorkflowTests/TrainerWorkflowTests/$method")
 done
 exec xcodebuild test-without-building -xctestrun "$2" -destination "platform=$platform,id=$3" \
-  -parallel-testing-enabled NO -test-iterations 1 -resultBundlePath "$4" "${selection[@]}"
+  -parallel-testing-enabled NO -resultBundlePath "$4" "${selection[@]}"
