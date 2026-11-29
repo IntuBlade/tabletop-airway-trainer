@@ -1,11 +1,38 @@
 import XCTest
 
 final class TrainerWorkflowTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
+    #if targetEnvironment(simulator)
+    func testEmptyHistoryLaunchDoesNotSaveIntoNormalPractice() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let recent = app.staticTexts["Recent practice"]
+        let debrief = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Debrief '")).firstMatch
+        let hadPractice = recent.exists
+        let originalDebrief = debrief.exists ? debrief.label : nil
+
+        launchWithEmptyHistory(app)
+        walkGuidedRep(in: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(recent.waitForExistence(timeout: 5))
+        app.launchArguments.removeAll { $0 == "--empty-practice-history" }
+        app.launch()
+        XCTAssertEqual(recent.exists, hadPractice, "A test rep changed ordinary practice history")
+        XCTAssertEqual(debrief.exists ? debrief.label : nil, originalDebrief)
+        launchWithEmptyHistory(app)
+    }
+    #endif
+
     /// The first screen offers one way to start a rep. The older practice
     /// modes wait under one "More practice" row.
     func testFirstScreenKeepsOlderModesUnderMorePractice() {
         let app = XCUIApplication()
-        app.launch()
+        launchWithEmptyHistory(app)
         XCTAssertTrue(app.buttons["Start a guided rep"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Play marker replay"].exists)
         XCTAssertFalse(app.buttons["Try recorded practice"].exists)
@@ -40,23 +67,31 @@ final class TrainerWorkflowTests: XCTestCase {
     func testPersonalDebriefStartsTheAssignedRepAndComparesTheLatestCompletedPractice() {
         let app = XCUIApplication()
         launchWithEmptyHistory(app)
-        walkGuidedRep(in: app, firstRange: "55–75%")
+        walkGuidedRep(in: app)
         app.buttons["Try another rep"].tap()
-        walkGuidedRep(in: app, firstRange: "80–100%", started: true)
+        walkGuidedRep(in: app, firstRange: "55–75%", started: true)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Debrief 2 guided reps"].waitForExistence(timeout: 5))
 
-        let open = app.buttons["Debrief 2 guided reps"]
+        app.buttons["Start a guided rep"].tap()
+        walkGuidedRep(in: app, firstRange: "80–100%", started: true, captureEstimate: true)
+        let open = app.buttons["Debrief 3 guided reps"]
         XCTAssertTrue(open.waitForExistence(timeout: 5))
         open.tap()
+        XCTAssertTrue(app.staticTexts["Verified finding"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["debrief-drill-1"].label, "POGO estimate")
+        keepScreen(app, "Personal session debrief")
         let practice = app.buttons["Practice this next"]
         XCTAssertTrue(practice.waitForExistence(timeout: 5))
         practice.tap()
         let focus = app.navigationBars["POGO estimate practice"]
         XCTAssertTrue(focus.waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["2 guided reps"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["3 guided reps"].waitForExistence(timeout: 5))
 
         practice.tap()
         XCTAssertTrue(focus.waitForExistence(timeout: 5))
+        keepScreen(app, "Start assigned POGO estimate rep")
         walkGuidedRep(in: app, started: true)
         XCTAssertTrue(app.staticTexts["Previous personal rep"].exists)
         let rows = app.descendants(matching: .any)
@@ -65,23 +100,24 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertEqual(current.value as? String, "Same band")
         XCTAssertEqual(previous.value as? String, "2 bands above")
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "review-marked-image").count, 2)
-        XCTAssertTrue(app.buttons["Debrief 3 guided reps"].exists)
+        XCTAssertTrue(app.buttons["Debrief 4 guided reps"].exists)
 
-        let review = XCTAttachment(screenshot: app.screenshot())
-        review.name = "Focused rep review"
-        review.lifetime = .keepAlways
-        add(review)
-        for _ in 0..<5 where !previous.isHittable { app.swipeUp() }
+        keepScreen(app, "Focused rep review")
+        for _ in 0..<6 where !previous.isHittable { app.swipeUp() }
         XCTAssertTrue(previous.isHittable)
-        let comparison = XCTAttachment(screenshot: app.screenshot())
-        comparison.name = "Previous personal rep comparison"
-        comparison.lifetime = .keepAlways
-        add(comparison)
+        keepScreen(app, "Previous personal rep comparison")
+    }
+
+    func keepScreen(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     func testRecordedRepKeepsAnswersHiddenAndCanRepeat() {
         let app = XCUIApplication()
-        app.launch()
+        launchWithEmptyHistory(app)
         app.buttons["More practice"].tap()
         app.buttons["Try recorded practice"].tap()
         let mark = app.buttons["Mark view"]
@@ -105,7 +141,7 @@ final class TrainerWorkflowTests: XCTestCase {
 
     func testGuidedCaptureLossAndIndependentAnswers() throws {
         let app = XCUIApplication()
-        app.launch()
+        launchWithEmptyHistory(app)
         app.buttons["Start a guided rep"].tap()
         let airway = app.descendants(matching: .any)["guided-airway"].firstMatch
         XCTAssertTrue(airway.waitForExistence(timeout: 6))
@@ -127,7 +163,7 @@ final class TrainerWorkflowTests: XCTestCase {
 
     func testPublicBuildExplainsCoachingSetupAndKeepsTheRecoveryDrill() throws {
         let app = XCUIApplication()
-        app.launch()
+        launchWithEmptyHistory(app)
         walkGuidedRep(in: app)
         try XCTSkipIf(app.buttons["Coach on this iPhone"].exists, "Run against the public build without Firebase.")
         let message = app.staticTexts["Model coaching requires Firebase setup for this build."]
@@ -142,7 +178,7 @@ final class TrainerWorkflowTests: XCTestCase {
     /// Firebase otherwise.
     func testGuidedRepReviewGetsHybridCoaching() throws {
         let app = XCUIApplication()
-        app.launch()
+        launchWithEmptyHistory(app)
         walkGuidedRep(in: app)
         let fallback = app.buttons["Allow cloud fallback"]
         try XCTSkipUnless(fallback.waitForExistence(timeout: 3), "This build has no Firebase project configured.")
@@ -174,7 +210,7 @@ final class TrainerWorkflowTests: XCTestCase {
     func testPacedWalkthroughForRecording() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["DEMO_PACE"] != nil, "Set DEMO_PACE to record the walkthrough.")
         let app = XCUIApplication()
-        app.launch()
+        launchWithEmptyHistory(app)
         Thread.sleep(forTimeInterval: 3)
         walkGuidedRep(in: app, record: true)
         Thread.sleep(forTimeInterval: 4)
@@ -249,7 +285,7 @@ final class TrainerWorkflowTests: XCTestCase {
     /// Walks a rep to its review and scrolls to the coach. A paced run then
     /// waits so the capture has a still screen before the first tap.
     private func openRepCoach(in app: XCUIApplication) throws {
-        app.launch()
+        launchWithEmptyHistory(app)
         // A first estimate one band above the reference gives the coach something to read.
         walkGuidedRep(in: app, firstRange: "55–75%")
         try XCTSkipUnless(app.buttons["Coach on this iPhone"].waitForExistence(timeout: 3), "This build has no Firebase project configured.")
@@ -373,7 +409,7 @@ final class TrainerWorkflowTests: XCTestCase {
     }
 
     func walkGuidedRep(in app: XCUIApplication, firstRange: String? = nil, started: Bool = false,
-                       record: Bool = false) {
+                       record: Bool = false, captureEstimate: Bool = false) {
         let bundle = Bundle(for: TrainerWorkflowTests.self)
         guard let url = bundle.url(forResource: "references", withExtension: "json"),
               let data = try? Data(contentsOf: url),
@@ -454,6 +490,7 @@ final class TrainerWorkflowTests: XCTestCase {
             app.buttons[(slot == 0 ? firstRange : nil) ?? frame.band].tap()
             pause(1.5)
             XCTAssertFalse(app.staticTexts["Reference range"].exists)
+            if captureEstimate && slot == 0 { keepScreen(app, "First marked view before reveal") }
             next.tap()
             pause(2)
         }

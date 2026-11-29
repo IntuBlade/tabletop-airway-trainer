@@ -15,15 +15,15 @@ let trainerTint = Color(uiColor: UIColor { traits in
         #endif
     }
 
-    #if DEBUG
     private static let practiceDefaults: UserDefaults = {
+        guard ProcessInfo.processInfo.arguments.contains("--empty-practice-history") else { return .standard }
         let suite = "com.intublade.tabletoptrainer.workflow.history"
-        guard ProcessInfo.processInfo.arguments.contains("--empty-practice-history"),
-              let defaults = UserDefaults(suiteName: suite) else { return .standard }
+        guard let defaults = UserDefaults(suiteName: suite) else {
+            preconditionFailure("Cannot open the isolated workflow history.")
+        }
         defaults.removePersistentDomain(forName: suite)
         return defaults
     }()
-    #endif
 
     var body: some Scene {
         WindowGroup {
@@ -41,9 +41,7 @@ let trainerTint = Color(uiColor: UIColor { traits in
             TrainerHome()
             #endif
         }
-        #if DEBUG
         .defaultAppStorage(Self.practiceDefaults)
-        #endif
     }
 
     #if DEBUG && canImport(BaseCamera)
