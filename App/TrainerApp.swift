@@ -16,6 +16,37 @@ let trainerTint = Color(uiColor: UIColor { traits in
     }
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--coach-fixture-rep"), let rep = Self.coachFixture.first {
+                NavigationStack { ScrollView { NextRep(summary: rep).padding() } }
+            } else if ProcessInfo.processInfo.arguments.contains("--coach-fixture-session") {
+                NavigationStack { SessionDebrief(reps: Self.coachFixture) }
+            } else {
+                normalStart
+            }
+            #else
+            normalStart
+            #endif
+        }
+    }
+
+    #if DEBUG
+    private static let coachFixture: [RepSummary] = {
+        let data = Data("""
+        [
+          {"id":"AABBCCDD-0000-0000-0000-000000000001","date":0,
+           "first":{"epiglottis":"Matches the reference","opening":"Matches the reference","estimate":"broad","reference":"partial"},
+           "recovered":{"epiglottis":"Matches the reference","opening":"Matches the reference","estimate":"partial","reference":"partial"},"recoverySeconds":8},
+          {"id":"AABBCCDD-0000-0000-0000-000000000002","date":0,
+           "first":{"epiglottis":"Matches the reference","opening":"Matches the reference","estimate":"broad","reference":"partial"},
+           "recovered":{"epiglottis":"Matches the reference","opening":"Matches the reference","estimate":"partial","reference":"partial"},"recoverySeconds":10}
+        ]
+        """.utf8)
+        return (try? JSONDecoder().decode([RepSummary].self, from: data)) ?? []
+    }()
+    #endif
+
+    @ViewBuilder private var normalStart: some View {
             #if DEBUG && canImport(BaseCamera)
             #if FIXTURE_TRACKING
             if ProcessInfo.processInfo.arguments.contains("--fixture-replay") {
@@ -29,7 +60,6 @@ let trainerTint = Color(uiColor: UIColor { traits in
             #else
             TrainerHome()
             #endif
-        }
     }
 
     #if DEBUG && canImport(BaseCamera)
@@ -131,6 +161,11 @@ private struct TrainerHome: View {
                 .frame(maxWidth: .infinity)
             }
             .navigationTitle("Airway practice")
+            .toolbar {
+                NavigationLink { CoachConnectionForm() } label: {
+                    Label("OpenAI coach settings", systemImage: "gearshape")
+                }
+            }
             .tint(trainerTint)
             .confirmationDialog("Clear the saved practice reps?", isPresented: $showingClear, titleVisibility: .visible) {
                 Button("Clear history", role: .destructive) {

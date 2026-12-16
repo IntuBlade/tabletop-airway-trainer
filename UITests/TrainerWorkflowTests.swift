@@ -30,39 +30,49 @@ final class TrainerWorkflowTests: XCTestCase {
         walkGuidedRep(in: app)
     }
 
-    /// Runs against the Firebase variant with a configured project. The hybrid
-    /// session answers on the device when its model is available, and through
-    /// Firebase otherwise.
-    func testGuidedRepReviewGetsHybridCoaching() throws {
+    func testConsentedRepUsesLiveOpenAI() throws {
         let app = XCUIApplication()
+        try configureLiveCoach(in: app)
+        app.launchArguments = ["--coach-fixture-rep"]
         app.launch()
-        walkGuidedRep(in: app)
         let fallback = app.buttons["Allow cloud fallback"]
-        try XCTSkipUnless(fallback.waitForExistence(timeout: 3), "This build has no Firebase project configured.")
-        // The on-device model answers only where Apple Intelligence is available.
-        // Record what this device did, then exercise the hybrid session.
+        XCTAssertTrue(fallback.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["OpenAI coaching"].exists)
+        fallback.tap()
+        let confirmation = app.buttons["Allow for this rep"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        if app.buttons["Cancel"].exists {
+            app.buttons["Cancel"].tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
+        }
+        XCTAssertTrue(confirmation.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["OpenAI coaching"].exists)
         app.buttons["Coach on this iPhone"].tap()
-        let onDevice = app.staticTexts["On-device coaching"]
-        let unavailable = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Coaching unavailable'")).firstMatch
-        let deadline = Date().addingTimeInterval(30)
-        while !onDevice.exists && !unavailable.exists && Date() < deadline { Thread.sleep(forTimeInterval: 0.5) }
-        print("ON-DEVICE ONLY: \(onDevice.exists ? "On-device coaching" : "unavailable")")
+        XCTAssertTrue(app.staticTexts["Coaching unavailable. The drill above still applies."].waitForExistence(timeout: 8))
         fallback.tap()
         app.buttons["Allow for this rep"].tap()
-        // Wait for this request to finish, so the label read below is its own.
-        let checking = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Checking coaching'")).firstMatch
-        _ = checking.waitForExistence(timeout: 5)
-        let finished = Date().addingTimeInterval(45)
-        while checking.exists && Date() < finished { Thread.sleep(forTimeInterval: 0.5) }
-        let route = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["On-device coaching", "Cloud coaching"])).firstMatch
-        XCTAssertTrue(route.waitForExistence(timeout: 5))
-        add(XCTAttachment(string: route.label))
-        print("HYBRID ROUTE: \(route.label)")
+        XCTAssertTrue(app.staticTexts["OpenAI coaching"].waitForExistence(timeout: 50))
+        let evidence = XCTAttachment(screenshot: app.screenshot())
+        evidence.name = "Rep answered by OpenAI"
+        evidence.lifetime = .keepAlways
+        add(evidence)
+    }
+
+    private func configureLiveCoach(in app: XCUIApplication) throws {
+        let env = ProcessInfo.processInfo.environment
+        try XCTSkipUnless(env["TRAINER_COACH_URL"] != nil, "Configure the live relay to run this test.")
+        let url = try XCTUnwrap(env["TRAINER_COACH_URL"], "Expected the live relay URL")
+        let codePath = try XCTUnwrap(env["TRAINER_COACH_CODE_FILE"], "Expected the pairing file path")
+        app.launchEnvironment["TRAINER_COACH_URL"] = url
+        app.launchEnvironment["TRAINER_COACH_TOKEN"] = try String(contentsOfFile: codePath, encoding: .utf8)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        app.launchEnvironment["TRAINER_ON_DEVICE_MODEL_OFF"] = "1"
     }
 
     /// A paced walkthrough for screen recording: the guided rep, then the coach
     /// on the device and through the cloud fallback. Runs only when DEMO_PACE is
-    /// set, against the Firebase variant with the rendered airway views bundled.
+    /// set, against the trainer build with the rendered airway views bundled.
     func testPacedWalkthroughForRecording() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["DEMO_PACE"] != nil, "Set DEMO_PACE to record the walkthrough.")
         let app = XCUIApplication()
@@ -112,13 +122,13 @@ final class TrainerWorkflowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Both views matched"].waitForExistence(timeout: 5))
         pause(4)
         let onDevice = app.buttons["Coach on this iPhone"]
-        try XCTSkipUnless(onDevice.waitForExistence(timeout: 3), "This build has no Firebase project configured.")
+        try XCTSkipUnless(onDevice.waitForExistence(timeout: 3), "This build has no coaching route configured.")
         app.swipeUp()
         pause(2)
         app.swipeUp()
         pause(2)
         onDevice.tap()
-        let answered = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["On-device coaching", "Cloud coaching"])).firstMatch
+        let answered = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["On-device coaching", "OpenAI coaching"])).firstMatch
         _ = answered.waitForExistence(timeout: 30)
         print("PACED ON-DEVICE: \(answered.exists ? answered.label : "no answer")")
         pause(10)
@@ -137,10 +147,10 @@ final class TrainerWorkflowTests: XCTestCase {
 
     /// The cloud route, paced for screen capture. The app launches with its
     /// on-device model switched off, as on an iPhone without one, so the
-    /// learner's per-rep yes sends the request to Gemini through Firebase.
+    /// learner's per-rep yes sends the request to OpenAI after pairing the relay.
     func testPacedCloudFallbackForRecording() throws {
         let app = XCUIApplication()
-        app.launchEnvironment["TRAINER_ON_DEVICE_MODEL_OFF"] = "1"
+        try configureLiveCoach(in: app)
         try openCoachForRecording(in: app)
         app.buttons["Coach on this iPhone"].tap()
         let unavailable = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Coaching unavailable'")).firstMatch
@@ -149,7 +159,7 @@ final class TrainerWorkflowTests: XCTestCase {
         app.buttons["Allow cloud fallback"].tap()
         Thread.sleep(forTimeInterval: 4)
         app.buttons["Allow for this rep"].tap()
-        let cloud = app.staticTexts["Cloud coaching"]
+        let cloud = app.staticTexts["OpenAI coaching"]
         XCTAssertTrue(cloud.waitForExistence(timeout: 45))
         print("PACED CLOUD: \(cloud.label)")
         Thread.sleep(forTimeInterval: 8)
@@ -162,51 +172,25 @@ final class TrainerWorkflowTests: XCTestCase {
         app.launch()
         // A first estimate one band above the reference gives the coach something to read.
         walkGuidedRep(in: app, firstRange: "55–75%")
-        try XCTSkipUnless(app.buttons["Coach on this iPhone"].waitForExistence(timeout: 3), "This build has no Firebase project configured.")
+        try XCTSkipUnless(app.buttons["Coach on this iPhone"].waitForExistence(timeout: 3), "This build has no coaching route configured.")
         app.swipeUp()
         Thread.sleep(forTimeInterval: 1)
         app.swipeUp()
         Thread.sleep(forTimeInterval: 4)
     }
 
-    /// Two reps, then the session debrief. Gemini reads the session first.
-    func testSessionDebriefReadsTheSavedReps() throws {
+    func testConsentedSessionUsesLiveOpenAI() throws {
         let app = XCUIApplication()
-        let route = try debrief(in: app, with: "Debrief with Gemini")
-        print("SESSION DEBRIEF: \(route)")
-    }
-
-    /// The debrief asks a Gemini model that does not exist, so the hybrid
-    /// session has to fall back to the iPhone's model.
-    func testSessionDebriefFallsBackToTheIPhoneWhenGeminiFails() throws {
-        let app = XCUIApplication()
-        app.launchEnvironment["TRAINER_CLOUD_MODEL"] = "gemini-model-that-does-not-exist"
-        let route = try debrief(in: app, with: "Debrief with Gemini")
-        print("SESSION FALLBACK: \(route)")
-        XCTAssertEqual(route, "On-device coaching")
-    }
-
-    private func debrief(in app: XCUIApplication, with button: String) throws -> String {
-        let paced = ProcessInfo.processInfo.environment["DEMO_PACE"] != nil
+        try configureLiveCoach(in: app)
+        app.launchArguments = ["--coach-fixture-session"]
         app.launch()
-        walkGuidedRep(in: app, firstRange: "55–75%")
-        try XCTSkipUnless(app.buttons["Coach on this iPhone"].waitForExistence(timeout: 3), "This build has no Firebase project configured.")
-        app.buttons["Try another rep"].tap()
-        walkGuidedRep(in: app, started: true)
-        app.navigationBars.buttons.firstMatch.tap()
-        let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Debrief'")).firstMatch
-        XCTAssertTrue(open.waitForExistence(timeout: 5))
-        if paced { Thread.sleep(forTimeInterval: 3) }
-        open.tap()
-        XCTAssertTrue(app.buttons[button].waitForExistence(timeout: 5))
-        if paced { Thread.sleep(forTimeInterval: 4) }
-        app.buttons[button].tap()
-        if paced { Thread.sleep(forTimeInterval: 3) }
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Send'")).firstMatch.tap()
-        let route = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["On-device coaching", "Cloud coaching"])).firstMatch
-        XCTAssertTrue(route.waitForExistence(timeout: 60))
-        if paced { Thread.sleep(forTimeInterval: 10) }
-        return route.label
+        app.buttons["Debrief with OpenAI"].tap()
+        app.buttons["Send 2 reps"].tap()
+        XCTAssertTrue(app.staticTexts["OpenAI coaching"].waitForExistence(timeout: 50))
+        let evidence = XCTAttachment(screenshot: app.screenshot())
+        evidence.name = "Session answered by OpenAI"
+        evidence.lifetime = .keepAlways
+        add(evidence)
     }
 
     private func walkGuidedRep(in app: XCUIApplication, firstRange: String = "30–50%", started: Bool = false) {
