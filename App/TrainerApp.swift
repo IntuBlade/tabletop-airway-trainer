@@ -40,7 +40,15 @@ let trainerTint = Color(uiColor: UIColor { traits in
                     Text("Unknown bundled evaluation case.")
                 }
             } else {
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("--openai-coach-proof") {
+                    NavigationStack { SessionDebrief(reps: CoachingFixture.singleHighLast.reps) }
+                } else {
+                    normalStart
+                }
+                #else
                 normalStart
+                #endif
             }
         }
         .defaultAppStorage(Self.practiceDefaults)
@@ -167,6 +175,11 @@ private struct TrainerHome: View {
                 .frame(maxWidth: .infinity)
             }
             .navigationTitle("Airway practice")
+            .toolbar {
+                NavigationLink { CoachConnectionForm() } label: {
+                    Label("OpenAI coach settings", systemImage: "gearshape")
+                }
+            }
             .tint(trainerTint)
             .confirmationDialog("Clear the saved practice reps?", isPresented: $showingClear, titleVisibility: .visible) {
                 Button("Clear history", role: .destructive) {

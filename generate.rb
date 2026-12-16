@@ -1,8 +1,7 @@
 require 'xcodeproj'
 
 Dir.chdir(__dir__)
-firebase = ENV['TRAINER_FIREBASE'] == '1'
-name = firebase ? 'TabletopTrainerFirebase' : 'TabletopTrainer'
+name = 'TabletopTrainer'
 name += 'Blade' if ENV['TRAINER_BLADE_SDK']
 project = Xcodeproj::Project.new("#{name}.xcodeproj")
 app = project.new_target(:application, 'TabletopTrainer', :ios, '26.0')
@@ -34,38 +33,8 @@ app.build_configurations.each do |configuration|
     'INFOPLIST_KEY_CFBundleDisplayName' => 'Airway Practice',
     'INFOPLIST_KEY_NSCameraUsageDescription' => 'Place the virtual training head on the table.',
     'INFOPLIST_KEY_UILaunchScreen_Generation' => 'YES',
-    'INFOPLIST_KEY_FirebaseAppCheckTokenAutoRefreshEnabled' => 'NO',
     'SWIFT_VERSION' => '5.0', 'TARGETED_DEVICE_FAMILY' => '1', 'IPHONEOS_DEPLOYMENT_TARGET' => '26.0'
   )
-end
-if firebase
-  package = project.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
-  package.repositoryURL = 'https://github.com/firebase/firebase-ios-sdk.git'
-  package.requirement = { 'kind' => 'exactVersion', 'version' => '12.19.3' }
-  project.root_object.package_references << package
-  %w[FirebaseAILogic FirebaseAppCheck FirebaseCore FirebaseRemoteConfig].each do |product|
-    dependency = project.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
-    dependency.package = package
-    dependency.product_name = product
-    app.package_product_dependencies << dependency
-    link = project.new(Xcodeproj::Project::Object::PBXBuildFile)
-    link.product_ref = dependency
-    app.frameworks_build_phase.files << link
-  end
-  # Each bundle identifier has its own Firebase registration. The research
-  # blade build names its own configuration file here.
-  config = ENV.fetch('TRAINER_FIREBASE_CONFIG', 'GoogleService-Info.plist')
-  if File.exist?(config)
-    raise 'Expected GoogleService-Info.plist' unless File.basename(config) == 'GoogleService-Info.plist'
-    app.add_resources([project.main_group.new_file(config)])
-  end
-  # App Attest needs the capability on the App ID. Builds that verify with an
-  # App Check debug token leave it off.
-  if ENV['TRAINER_APP_ATTEST']
-    app.build_configurations.each do |configuration|
-      configuration.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/TrainerFirebase.entitlements'
-    end
-  end
 end
 checks.build_configurations.each do |configuration|
   configuration.build_settings.merge!(

@@ -108,6 +108,7 @@ struct CoachingEvidence {
     private let choices: [Choice]
     private let fallback: Choice
     let prompt: String
+    let offeredDrills: [String: String]
     private let summary: String
     private let optionalRepeat: Bool
 
@@ -170,7 +171,9 @@ struct CoachingEvidence {
         let common = RepSummary.sessionFocus(repsWithMisses)
         let point = singles.last(where: { $0.drill == common }) ?? singles[singles.count - 1]
         fallback = sequences.linked[point.citation] ?? point
-        let allowed = (singles + sequences.suggested).map { "\($0.citation) → \($0.drill.rawValue)" }.joined(separator: ", ")
+        let offered = singles + sequences.suggested
+        offeredDrills = Dictionary(offered.map { ($0.citation, $0.drill.rawValue) }, uniquingKeysWith: { first, _ in first })
+        let allowed = offered.map { "\($0.citation) → \($0.drill.rawValue)" }.joined(separator: ", ")
         prompt = [RepSummary.sessionFacts(reps),
             optionalRepeat ? "No corrective priority. Select an optional recovery repeat." : "Select the strongest next practice priority.",
             "A + joins evidence on consecutive reps. Prefer a supported sequence when it explains the next drill. Choose one citation below verbatim. Its skill must be first. Rank only distinct listed skills supported in this session.",

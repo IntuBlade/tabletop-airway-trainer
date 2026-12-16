@@ -31,7 +31,7 @@
 		C57D606A7320CBCE9D4C2485 /* TrainerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB84BCB88E4FEDBB3BFBEB7A /* TrainerApp.swift */; };
 		D578EFC19683C08FE173184A /* CoachingEvidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75D4AE918541617D000D7DF9 /* CoachingEvidence.swift */; };
 		DFFCC67BE1B144AF6511D2CD /* Practice.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC9AE8C8354CE4991A96605F /* Practice.swift */; };
-		E22A0F61DFB7C88DBF6C8138 /* FirebaseCoach.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB96F3896D753DD2A9C8A7A8 /* FirebaseCoach.swift */; };
+		E22A0F61DFB7C88DBF6C8138 /* TrainerCoach.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB96F3896D753DD2A9C8A7A8 /* TrainerCoach.swift */; };
 		E9E3A81B6FB84AD29B66E2A5 /* GuidedPractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D2936DB4623A89D244214F /* GuidedPractice.swift */; };
 		EADBD82A737EE67F0715A1A5 /* TissueLift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18862F023C43551652BB975E /* TissueLift.swift */; };
 		F2FE2776C0CB70B4F9108A8E /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F12E6B305D067666A61C0883 /* Foundation.framework */; };
@@ -77,7 +77,7 @@
 		C6B3B4A5B38DC9E67A6DFF77 /* BladeSurfaceTracker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BladeSurfaceTracker.swift; sourceTree = "<group>"; };
 		D6C878EE8F5738978A43328F /* StationReplayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StationReplayView.swift; sourceTree = "<group>"; };
 		DB0C5F19C763A97001E4319C /* TrainerWorkflowTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainerWorkflowTests.swift; sourceTree = "<group>"; };
-		DB96F3896D753DD2A9C8A7A8 /* FirebaseCoach.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FirebaseCoach.swift; sourceTree = "<group>"; };
+		DB96F3896D753DD2A9C8A7A8 /* TrainerCoach.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainerCoach.swift; sourceTree = "<group>"; };
 		E3CEFDCF5C9614F3336A3D4F /* StationReplay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StationReplay.swift; sourceTree = "<group>"; };
 		E6C444143C530E05770DFB7B /* TrainerMarker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainerMarker.swift; sourceTree = "<group>"; };
 		F12E6B305D067666A61C0883 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -110,7 +110,7 @@
 			children = (
 				7447A6EBF111E1B1C2535AFE /* AirwayFrame.swift */,
 				348B98D1A0B75FED43AD4BDD /* BladeMotionPreview.swift */,
-				DB96F3896D753DD2A9C8A7A8 /* FirebaseCoach.swift */,
+				DB96F3896D753DD2A9C8A7A8 /* TrainerCoach.swift */,
 				72FDB475D0D1C9035A51D922 /* FixturePractice.swift */,
 				53D2936DB4623A89D244214F /* GuidedPractice.swift */,
 				56BA95A2AD153C116DD885A5 /* LiveBlade.swift */,
@@ -308,7 +308,7 @@
 			files = (
 				57476F879E23BFBCADB095AA /* AirwayFrame.swift in Sources */,
 				49FBA4CA08048E4004344AC0 /* BladeMotionPreview.swift in Sources */,
-				E22A0F61DFB7C88DBF6C8138 /* FirebaseCoach.swift in Sources */,
+				E22A0F61DFB7C88DBF6C8138 /* TrainerCoach.swift in Sources */,
 				58B6A7AAD73A9F57B1DBF7CE /* FixturePractice.swift in Sources */,
 				E9E3A81B6FB84AD29B66E2A5 /* GuidedPractice.swift in Sources */,
 				94C5A8044A9B6B062BD03D40 /* LiveBlade.swift in Sources */,
