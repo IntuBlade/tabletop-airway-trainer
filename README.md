@@ -2,7 +2,7 @@
 
 Airway Practice is an iPhone trainer for one part of video laryngoscopy: finding the view of the airway, losing it, and getting it back. It is for paramedics, residents and students who have a phone, and do not have a simulation lab on hand.
 
-It was built for #BuildHybridAI on iOS. A coach reads each practice rep with Apple's on-device model and falls back to Gemini, both through one Firebase AI Logic hybrid session.
+Airway Practice started as a #BuildHybridAI prototype. The current trainer uses Apple's on-device model and can pair with a private Mac relay running OpenAI Codex through an existing ChatGPT sign-in.
 
 ## Why it exists
 
@@ -21,61 +21,35 @@ A learner can lose the view many times on a phone before the first time it happe
 - **A coach for the rep.** A model reads the rep and writes one observation and one question to carry into the next rep.
 - **A debrief for the session.** A model reads up to ten saved reps, writes the pattern across them, and puts our drills in order.
 
-## How it uses Firebase AI Logic
+## Coaching
 
-Both coaching tasks run through `FirebaseAI.generativeModelSession` with a hybrid model, in [App/FirebaseCoach.swift](App/FirebaseCoach.swift). The two tasks use the two models in opposite orders.
+| Task | First route | Fallback |
+|---|---|---|
+| Note on one rep | Apple Foundation Models on the device | OpenAI after the learner allows it for that rep |
+| Session debrief | OpenAI after the learner selects which session to send | Apple Foundation Models when available |
 
-```mermaid
-flowchart LR
-    R[One rep's results] --> A[Apple on-device model]
-    A -- unavailable, and the learner said yes for this rep --> G[Gemini]
-    S[Up to ten reps] --> G2[Gemini]
-    G2 -- no connection, or the call fails --> A2[Apple on-device model]
-```
-
-| Task | First model | Fallback | Why |
-|---|---|---|---|
-| Note on one rep | Apple Foundation Models, on the iPhone | Gemini, after a yes for that rep | The input is five sentences. On the phone it is private, free and works with no signal. |
-| Debrief of a session | Gemini | Apple Foundation Models | Reading ten reps and ranking drills is where the larger model is visibly better. The phone still answers offline. |
-
-- **Structured output.** Each answer is a `@Generable` type (`RepNote`, `SessionNote`), so both models return the same fields. Text that is empty or too long is dropped, and the drill we wrote stays on screen.
-- **The route is shown.** Every answer is labelled "On-device coaching" or "Cloud coaching", from the model version in the response.
-- **App Check** is enforced on the cloud call.
-- **Remote Config** can change the Gemini model (`coach_cloud_model`) and the coach's instructions (`coach_instructions`) without a new build. The defaults in the app apply until a fetch succeeds.
-
-### What a model is sent
-
-Only the results of a simulated rep: whether each tag matched, the estimated and reference POGO ranges, and the seconds between the two marks. No image, no name and no patient data. [Core/RepSummary.swift](Core/RepSummary.swift) builds that text and is covered by tests.
+The trainer always shows a built-in drill. The coach reads only simulated tag results, POGO bands and elapsed time. It receives no images, names or patient data. The review shows which route produced an answer.
 
 ## Run it
 
-| Requirement | Version |
-|---|---|
-| Xcode | 26 or later |
-| iOS simulator or iPhone | iOS 26 or later |
-| On-device coaching | An iPhone or Mac with Apple Intelligence |
+Open `TabletopTrainer.xcodeproj` in Xcode 26 or later and run the **TabletopTrainer** scheme on iOS 26 or later. **Start a guided rep** works with no connection. On-device model coaching also requires Apple Intelligence.
 
-**Without Firebase.** Open `TabletopTrainer.xcodeproj`, choose the **TabletopTrainer** scheme and run it in a simulator. Choose **Start a guided rep**. The rep, the review and the drill all work. The public build draws a schematic airway.
+### Pair OpenAI
 
-**With your own Firebase project.**
+1. On a Mac with Codex CLI installed, use its existing ChatGPT sign-in. `codex login status` should report that you are logged in using ChatGPT.
+2. Run `python3 Tools/openai_coach.py`. The relay listens only on the Mac’s loopback interface and creates a private pairing file at `~/.config/intublade-trainer/pairing-code`.
+3. In the trainer, open **OpenAI coach settings** and enter the pairing code. Use a trusted private HTTPS proxy that forwards to the Mac’s relay and preserves the Authorization header. An existing Tailscale Serve connection can provide this for both the simulator and iPhone. Enter that private HTTPS URL ending in `/coach`. Keep the relay off the public internet.
+4. Finish a guided rep and choose **Allow cloud fallback**. After two reps, you can also open the session debrief and choose **Debrief with OpenAI**.
 
-1. Create a Firebase project and register an iOS app with bundle ID `com.intublade.tabletoptrainer`.
-2. Turn on AI Logic with the Gemini Developer API, and let it enforce App Check.
-3. Put the project's `GoogleService-Info.plist` in this folder. It is ignored by git.
-4. Under App Check, register a debug token and add it to that plist as the string `APP_CHECK_DEBUG_TOKEN`.
-5. Run `TRAINER_FIREBASE=1 ruby generate.rb` (it needs the `xcodeproj` gem) and open `TabletopTrainerFirebase.xcodeproj`.
-
-Finish a guided rep and use **Coach on this iPhone** or **Allow cloud fallback** on the review. After two reps, **Debrief guided reps** appears on the first screen.
+The phone stores its pairing code in Keychain. The relay uses the ChatGPT subscription route exclusively and takes no OpenAI API key. Keep the Mac and relay running while using OpenAI coaching.
 
 ## Tests
 
-- `swift test` runs 30 checks of the rep's rules, the summary a model is sent and the saved session.
-- The scheme's UI tests walk a rep in the simulator. With a Firebase project they also ask the coach, run a debrief, and run a debrief against a Gemini model that does not exist, which has to come back from the on-device model.
+Run `swift test` for core rules. The simulator UI suite covers normal practice and consent. For the live subscription tests, pass `TEST_RUNNER_TRAINER_COACH_URL` and `TEST_RUNNER_TRAINER_COACH_CODE_FILE` to `xcodebuild` and select `testConsentedRepUsesLiveOpenAI` and `testConsentedSessionUsesLiveOpenAI`.
 
 ## What is not done
 
 - No learner has been tested with it.
-- The on-device coach has been seen in the iOS simulator and not yet on an iPhone.
 - The rep is driven by on-screen Lift and Release buttons. Driving it from a real blade is research work, described in [docs/RESEARCH-BUILD.md](docs/RESEARCH-BUILD.md).
 - The drills and reference ranges are authored for this exercise and need independent review.
 - It does not replace a manikin. There is no tissue feel and no tube.
