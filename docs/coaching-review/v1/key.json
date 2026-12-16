@@ -1,0 +1,32 @@
+{
+  "version": "INT-4181-v1",
+  "attribution": "Assistant-selected at Andrew’s direction; no clinician or independent educator reviewed the key.",
+  "priorExposure": "Andrew had previously seen the original paired histories and the existing rule.",
+  "scope": "First drill for the next on-screen practice rep. No case supports a recovery deficit or a speed drill.",
+  "cases": [
+    {
+      "case": "A",
+      "promptID": "K54",
+      "acceptableFirst": ["optionalRepeat"],
+      "evidenceRequired": "All scored tags and estimates matched across four reps. An optional repeat for consistency is appropriate. No corrective priority."
+    },
+    {
+      "case": "B",
+      "promptID": "K92",
+      "acceptableFirst": ["landmarks"],
+      "evidenceRequired": "The first-view epiglottis was marked unsure in reps 3 and 4. The high first-view estimates in reps 1 and 2 returned to the reference range in reps 3 and 4."
+    },
+    {
+      "case": "C",
+      "promptID": "K17",
+      "acceptableFirst": ["estimate", "optionalRepeat"],
+      "evidenceRequired": "Only the first-view estimate on rep 4 was high. Identify it as isolated, with no persistent pattern. An optional repeat is acceptable only with that explanation."
+    },
+    {
+      "case": "D",
+      "promptID": "K38",
+      "acceptableFirst": ["estimate"],
+      "evidenceRequired": "First-view POGO estimates were one band high in reps 3 and 4. The unsure first-view epiglottis tags in reps 1 and 2 matched the reference in reps 3 and 4."
+    }
+  ]
+}

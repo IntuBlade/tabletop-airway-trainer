@@ -232,7 +232,7 @@ struct PracticeReview: View {
                 Slider(value: $replay, in: 0...Double(path.frames.count - 1), step: 1) { Text("Replay position") }
 
                 if result == .recovered, let summary {
-                    NextRep(summary: summary, drill: summary.focus)
+                    NextRep(summary: summary)
                 } else {
                     Text("Next rep").font(.headline)
                     Text("On your next rep, make the loss of view clear before you mark the return.")

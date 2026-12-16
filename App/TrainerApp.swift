@@ -9,24 +9,52 @@ let trainerTint = Color(uiColor: UIColor { traits in
 })
 
 @main struct TrainerApp: App {
+    private static let evaluationArgument = ProcessInfo.processInfo.arguments.first {
+        $0.hasPrefix("--coaching-evaluation-case=")
+    }
+
     init() {
         #if canImport(BaseCamera)
-        TrainerBlade.shared.start()
+        if Self.evaluationArgument == nil { TrainerBlade.shared.start() }
         #endif
     }
 
-    #if DEBUG
+    static let usesWorkflowHistory = ProcessInfo.processInfo.arguments.contains("--empty-practice-history")
+
     private static let practiceDefaults: UserDefaults = {
+        guard usesWorkflowHistory else { return .standard }
         let suite = "com.intublade.tabletoptrainer.workflow.history"
-        guard ProcessInfo.processInfo.arguments.contains("--empty-practice-history"),
-              let defaults = UserDefaults(suiteName: suite) else { return .standard }
+        guard let defaults = UserDefaults(suiteName: suite) else {
+            preconditionFailure("Cannot open the isolated workflow history.")
+        }
         defaults.removePersistentDomain(forName: suite)
         return defaults
     }()
-    #endif
 
     var body: some Scene {
         WindowGroup {
+            if let argument = Self.evaluationArgument {
+                if let fixture = CoachingFixture(rawValue: String(argument.dropFirst("--coaching-evaluation-case=".count))) {
+                    NavigationStack { SessionDebrief(evaluationCase: fixture) }
+                } else {
+                    Text("Unknown bundled evaluation case.")
+                }
+            } else {
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("--openai-coach-proof") {
+                    NavigationStack { SessionDebrief(reps: CoachingFixture.singleHighLast.reps) }
+                } else {
+                    normalStart
+                }
+                #else
+                normalStart
+                #endif
+            }
+        }
+        .defaultAppStorage(Self.practiceDefaults)
+    }
+
+    @ViewBuilder private var normalStart: some View {
             #if DEBUG && canImport(BaseCamera)
             #if FIXTURE_TRACKING
             if ProcessInfo.processInfo.arguments.contains("--fixture-replay") {
@@ -40,10 +68,6 @@ let trainerTint = Color(uiColor: UIColor { traits in
             #else
             TrainerHome()
             #endif
-        }
-        #if DEBUG
-        .defaultAppStorage(Self.practiceDefaults)
-        #endif
     }
 
     #if DEBUG && canImport(BaseCamera)
@@ -99,12 +123,13 @@ private struct TrainerHome: View {
                             Label("Start a guided rep", systemImage: "scope")
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }.buttonStyle(.borderedProminent).tint(trainerActionFill)
-                        if session.count >= 2 {
-                            NavigationLink { SessionDebrief(reps: session) } label: {
-                                Label("Debrief \(session.count) guided reps", systemImage: "list.bullet.clipboard")
-                                    .frame(maxWidth: .infinity, minHeight: 44)
-                            }.buttonStyle(.bordered)
-                        }
+                        PersonalDebriefLink(reps: session)
+                        NavigationLink {
+                            ExampleSessions()
+                        } label: {
+                            Label("Explore two example sessions", systemImage: "list.bullet.rectangle")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }.buttonStyle(.bordered)
                         #if canImport(BaseCamera)
                         #if FIXTURE_TRACKING
                         NavigationLink("Wall and slider practice") { FixturePractice() }
@@ -150,6 +175,11 @@ private struct TrainerHome: View {
                 .frame(maxWidth: .infinity)
             }
             .navigationTitle("Airway practice")
+            .toolbar {
+                NavigationLink { CoachConnectionForm() } label: {
+                    Label("OpenAI coach settings", systemImage: "gearshape")
+                }
+            }
             .tint(trainerTint)
             .confirmationDialog("Clear the saved practice reps?", isPresented: $showingClear, titleVisibility: .visible) {
                 Button("Clear history", role: .destructive) {
@@ -157,6 +187,19 @@ private struct TrainerHome: View {
                     savedSession = Data()
                 }
             }
+        }
+    }
+}
+
+struct PersonalDebriefLink: View {
+    let reps: [RepSummary]
+
+    var body: some View {
+        if reps.count >= 2 {
+            NavigationLink { SessionDebrief(reps: reps) } label: {
+                Label("Debrief \(reps.count) guided reps", systemImage: "list.bullet.clipboard")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }.buttonStyle(.bordered)
         }
     }
 }

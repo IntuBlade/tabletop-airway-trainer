@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 enum Opening: String, Codable, CaseIterable {
@@ -117,6 +118,12 @@ struct PracticeFrame: Codable, Identifiable {
 
 /// The published stills and authored references used by the default rep.
 struct GuidedLesson {
+    struct Revision: Codable, Equatable {
+        let lesson: String
+        let reference: String
+    }
+
+    let revision: Revision
     let frames: [PracticeFrame]
     private let root: URL
 
@@ -125,7 +132,9 @@ struct GuidedLesson {
         let root = resources.appendingPathComponent("GuidedAirway", isDirectory: true)
         let data = try Data(contentsOf: root.appendingPathComponent("references.json"))
         let frames = try JSONDecoder().decode([PracticeFrame].self, from: data)
-        let lesson = GuidedLesson(frames: frames, root: root)
+        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let revision = Revision(lesson: "published-bodyparts3d-airway", reference: digest)
+        let lesson = GuidedLesson(revision: revision, frames: frames, root: root)
         guard frames.count == 13, frames.enumerated().allSatisfy({ index, frame in
             frame.id == index && frame.opening != nil && frame.renderedEpiglottis != nil
                 && frame.renderName == String(format: "lift-%02d.png", index)
@@ -311,6 +320,17 @@ struct GuidedRep {
         else if stage == .secondQuestions && answers.allSatisfy({ $0.complete }) { stage = .review }
     }
 
+    /// Commit the personal summary and freeze the comparison together on the second submission.
+    mutating func submit(focus: RepSummary.Focus?, revision: GuidedLesson.Revision, history: inout Data) -> PersonalRepReview? {
+        guard stage == .firstQuestions || stage == .secondQuestions else { return nil }
+        submit()
+        guard var current = summary else { return nil }
+        current.lessonRevision = revision
+        let previous = SessionRecord.baseline(for: focus ?? .estimate, comparing: current, in: history)
+        history = SessionRecord.adding(current, to: history)
+        return PersonalRepReview(current: current, previous: previous)
+    }
+
     /// The reviewed rep as the coach and the session record see it.
     var summary: RepSummary? {
         guard stage == .review, let first, let recovered, let recoverySeconds else { return nil }
@@ -325,4 +345,9 @@ struct GuidedRep {
             }
         }
     }
+}
+
+struct PersonalRepReview {
+    let current: RepSummary
+    let previous: RepSummary?
 }
