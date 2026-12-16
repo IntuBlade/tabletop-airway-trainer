@@ -22,10 +22,10 @@ final class FrozenCoachingTests: XCTestCase {
 
     func testFourLocalOnly() throws { try evaluate(cloud: false) }
 
-    func testFourRequestedGemini() throws { try evaluate(cloud: true) }
+    func testFourRequestedOpenAI() throws { try evaluate(cloud: true) }
 
     private func evaluate(cloud: Bool) throws {
-        let phase = cloud ? "gemini" : "local"
+        let phase = cloud ? "openai" : "local"
         try XCTSkipUnless(ProcessInfo.processInfo.environment["INT4186_PHASE"] == phase,
                           "Requires the operator's physical iPhone and explicit phase selection.")
         #if targetEnvironment(simulator)
@@ -38,7 +38,7 @@ final class FrozenCoachingTests: XCTestCase {
             app.launchArguments = ["--coaching-evaluation-case=\(id)", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
             app.launch()
             XCTAssertTrue(app.staticTexts["Bundled evaluation case \(id)"].waitForExistence(timeout: 12))
-            let button = app.buttons[cloud ? "Debrief with Gemini" : "Debrief on this iPhone"]
+            let button = app.buttons[cloud ? "Debrief with OpenAI" : "Debrief on this iPhone"]
             reveal(button, in: app, towardBottom: true)
             button.tap()
             let status = app.staticTexts["debrief-evidence-status"]

@@ -2,6 +2,8 @@
 
 Airway Practice lets you mark a rendered airway view, lose it, recover it and compare your answers with authored references. You can try the complete exercise on an iPhone simulator. The two example histories and their explanations are bundled with the app.
 
+This page records historical Firebase results. The current reviewed build uses the [paired OpenAI coach](../../README.md#pair-openai).
+
 ## Source and build
 
 The app and UI tests in this check come from commit `320ca339c33cb28dcfa3a525c3754ab06d801191`. This evidence page is a later commit. The public project is `TabletopTrainer.xcodeproj`, scheme **TabletopTrainer**. The operator’s Firebase-enabled signed Release uses the same sources, version **0.3 (10)** and a separately registered Firebase configuration. Build number alone cannot distinguish revisions.
